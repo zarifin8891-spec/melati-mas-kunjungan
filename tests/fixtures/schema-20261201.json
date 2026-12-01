@@ -1,0 +1,2571 @@
+{
+  "views": [
+    {
+      "name": "mmr_v2_social_metrics",
+      "definition": " SELECT id,\n    minggu,\n    platform,\n    posting,\n    reach,\n    engagement,\n    klik,\n    dm,\n    biaya,\n    created_by,\n    created_at,\n    updated_at,\n    ( SELECT count(*) AS count\n           FROM mmr_v2_leads l\n          WHERE l.sumber = s.platform AND l.tanggal_masuk >= s.minggu AND l.tanggal_masuk < (s.minggu + 7)) AS organic_leads\n   FROM mmr_v2_social s;"
+    },
+    {
+      "name": "mmr_v2_all_visits",
+      "definition": " SELECT v.id,\n    v.lead_id,\n    v.tanggal,\n    v.sales,\n    v.unit,\n    v.minat,\n    v.keberatan,\n    v.tindak_lanjut,\n    v.next_followup,\n    v.created_by,\n    v.created_at,\n    l.nama AS lead_name,\n    l.lead_no,\n    l.sales AS lead_sales,\n    'v2'::text AS origin\n   FROM mmr_v2_visits v\n     JOIN mmr_v2_leads l ON l.id = v.lead_id\nUNION ALL\n SELECT m.legacy_id AS id,\n    m.lead_id,\n    (m.source_snapshot ->> 'tanggal'::text)::date AS tanggal,\n    COALESCE(NULLIF(TRIM(BOTH FROM m.source_snapshot ->> 'penerima'::text), ''::text), 'Belum diisi'::text) AS sales,\n    NULL::text AS unit,\n    NULL::text AS minat,\n    NULL::text AS keberatan,\n    m.source_snapshot ->> 'deskripsi'::text AS tindak_lanjut,\n    NULL::date AS next_followup,\n    NULLIF(m.source_snapshot ->> 'created_by'::text, ''::text)::uuid AS created_by,\n    COALESCE((m.source_snapshot ->> 'created_at'::text)::timestamp with time zone, m.imported_at) AS created_at,\n    l.nama AS lead_name,\n    l.lead_no,\n    l.sales AS lead_sales,\n    'legacy'::text AS origin\n   FROM mmr_v2_legacy_map m\n     JOIN mmr_v2_leads l ON l.id = m.lead_id;"
+    },
+    {
+      "name": "mmr_v2_pipeline",
+      "definition": " SELECT l.id,\n    l.lead_no,\n    l.tanggal_masuk,\n    l.nama,\n    l.telepon,\n    l.telepon_normalized,\n    l.sumber,\n    l.kampanye,\n    l.tipe_unit,\n    l.budget,\n    l.status,\n    l.sales,\n    l.next_followup,\n    l.catatan,\n    l.created_by,\n    l.created_at,\n    l.updated_at,\n    COALESCE(b.status,\n        CASE\n            WHEN (m.source_snapshot ->> 'status'::text) = 'Closing/Booking'::text AND l.status <> 'Batal'::text AND NOT (EXISTS ( SELECT 1\n               FROM mmr_v2_bookings h\n              WHERE h.lead_id = l.id)) THEN 'Booking (riwayat)'::text\n            ELSE l.status\n        END) AS pipeline_status,\n    b.id AS active_booking_id,\n    m.legacy_id,\n    m.source_snapshot ->> 'status'::text AS legacy_status,\n    m.legacy_id IS NOT NULL AND l.status <> 'Batal'::text AND b.status IS DISTINCT FROM 'Akad'::text AND l.next_followup = ((m.source_snapshot ->> 'tanggal'::text)::date) AND NOT (EXISTS ( SELECT 1\n           FROM mmr_v2_followups f\n          WHERE f.lead_id = l.id)) AND NOT (EXISTS ( SELECT 1\n           FROM mmr_v2_visits v\n          WHERE v.lead_id = l.id)) AND NOT (EXISTS ( SELECT 1\n           FROM mmr_v2_bookings h\n          WHERE h.lead_id = l.id)) AS needs_followup_schedule\n   FROM mmr_v2_leads l\n     LEFT JOIN mmr_v2_bookings b ON b.lead_id = l.id AND b.status <> 'Batal'::text\n     LEFT JOIN mmr_v2_legacy_map m ON m.lead_id = l.id;"
+    }
+  ],
+  "grants": [
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_social_metrics",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "profiles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_visits",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_bookings",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_akad",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_social",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_legacy_map",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_followups",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_leads",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_all_visits",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_pipeline",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_connections",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_states",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "service_role",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "mmr_v2_meta_weekly",
+      "privilege_type": "SELECT"
+    }
+  ],
+  "tables": [
+    {
+      "rls": true,
+      "name": "profiles"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_visits"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_bookings"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_akad"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_social"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_legacy_map"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_followups"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_leads"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_meta_connections"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_meta_states"
+    },
+    {
+      "rls": true,
+      "name": "mmr_v2_meta_weekly"
+    }
+  ],
+  "columns": [
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "id",
+      "relname": "mmr_v2_akad",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "booking_id",
+      "relname": "mmr_v2_akad",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "tanggal",
+      "relname": "mmr_v2_akad",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "nomor_referensi",
+      "relname": "mmr_v2_akad",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "catatan",
+      "relname": "mmr_v2_akad",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "created_by",
+      "relname": "mmr_v2_akad",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "mmr_v2_akad",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "id",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "lead_id",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "tanggal",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "unit",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "upper(regexp_replace(TRIM(BOTH FROM unit), '[[:space:]]+'::text, ''::text, 'g'::text))",
+      "attname": "unit_key",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": "s"
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "pembayaran",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "numeric(18,2)",
+      "expr": "0",
+      "attname": "nominal_booking",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "catatan",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "next_followup",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "'Booking'::text",
+      "attname": "status",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "alasan_batal",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": null,
+      "attname": "cancelled_at",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "cancelled_by",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "created_by",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "updated_at",
+      "relname": "mmr_v2_bookings",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "id",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "lead_id",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "tanggal",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "metode",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "hasil",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "next_followup",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "created_by",
+      "relname": "mmr_v2_followups",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "mmr_v2_followups",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "id",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "bigint",
+      "expr": null,
+      "attname": "lead_no",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "a",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "tanggal_masuk",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "nama",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "telepon",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "\nCASE\n    WHEN (regexp_replace(telepon, '[^0-9]'::text, ''::text, 'g'::text) ~~ '0%'::text) THEN ('62'::text || substr(regexp_replace(telepon, '[^0-9]'::text, ''::text, 'g'::text), 2))\n    ELSE regexp_replace(telepon, '[^0-9]'::text, ''::text, 'g'::text)\nEND",
+      "attname": "telepon_normalized",
+      "relname": "mmr_v2_leads",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": "s"
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "sumber",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "kampanye",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "tipe_unit",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "numeric(18,2)",
+      "expr": "0",
+      "attname": "budget",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "'Lead baru'::text",
+      "attname": "status",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "sales",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "next_followup",
+      "relname": "mmr_v2_leads",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "catatan",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "created_by",
+      "relname": "mmr_v2_leads",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "updated_at",
+      "relname": "mmr_v2_leads",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "instagram_account_id",
+      "relname": "mmr_v2_leads",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "instagram_sender_id",
+      "relname": "mmr_v2_leads",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "legacy_id",
+      "relname": "mmr_v2_legacy_map",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "lead_id",
+      "relname": "mmr_v2_legacy_map",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "jsonb",
+      "expr": null,
+      "attname": "source_snapshot",
+      "relname": "mmr_v2_legacy_map",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "imported_at",
+      "relname": "mmr_v2_legacy_map",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "scope",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "revision",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "credential",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "connected_by",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": null,
+      "attname": "expires_at",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text[]",
+      "expr": "'{}'::text[]",
+      "attname": "permissions",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "page_id",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "page_name",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "instagram_id",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "instagram_username",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "'not_connected'::text",
+      "attname": "status",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "updated_at",
+      "relname": "mmr_v2_meta_connections",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "state_hash",
+      "relname": "mmr_v2_meta_states",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "browser_hash",
+      "relname": "mmr_v2_meta_states",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "scope",
+      "relname": "mmr_v2_meta_states",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "revision",
+      "relname": "mmr_v2_meta_states",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "admin_id",
+      "relname": "mmr_v2_meta_states",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": null,
+      "attname": "expires_at",
+      "relname": "mmr_v2_meta_states",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "scope",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "asset_id",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "platform",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "metric",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "start_date",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "end_date",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "bigint",
+      "expr": null,
+      "attname": "value",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "timezone",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": null,
+      "attname": "checked_at",
+      "relname": "mmr_v2_meta_weekly",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "id",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "minggu",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "platform",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "integer",
+      "expr": "0",
+      "attname": "posting",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "bigint",
+      "expr": "0",
+      "attname": "reach",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "bigint",
+      "expr": "0",
+      "attname": "engagement",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "bigint",
+      "expr": "0",
+      "attname": "klik",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "bigint",
+      "expr": "0",
+      "attname": "dm",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "numeric(18,2)",
+      "expr": "0",
+      "attname": "biaya",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "created_by",
+      "relname": "mmr_v2_social",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "updated_at",
+      "relname": "mmr_v2_social",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": "gen_random_uuid()",
+      "attname": "id",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "lead_id",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "tanggal",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "sales",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "unit",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "minat",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "keberatan",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "''::text",
+      "attname": "tindak_lanjut",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "date",
+      "expr": null,
+      "attname": "next_followup",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "created_by",
+      "relname": "mmr_v2_visits",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "mmr_v2_visits",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "uuid",
+      "expr": null,
+      "attname": "id",
+      "relname": "profiles",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "full_name",
+      "relname": "profiles",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": "'marketing'::text",
+      "attname": "role",
+      "relname": "profiles",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "created_at",
+      "relname": "profiles",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "boolean",
+      "expr": "true",
+      "attname": "active",
+      "relname": "profiles",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "timestamp with time zone",
+      "expr": "now()",
+      "attname": "updated_at",
+      "relname": "profiles",
+      "attnotnull": true,
+      "attidentity": "",
+      "attgenerated": ""
+    },
+    {
+      "typ": "text",
+      "expr": null,
+      "attname": "email",
+      "relname": "profiles",
+      "attnotnull": false,
+      "attidentity": "",
+      "attgenerated": ""
+    }
+  ],
+  "indexes": [
+    "CREATE INDEX mmr_v2_leads_due ON public.mmr_v2_leads USING btree (next_followup) WHERE (status <> 'Batal'::text)",
+    "CREATE INDEX mmr_visits_date ON public.mmr_v2_visits USING btree (tanggal DESC, created_at DESC)",
+    "CREATE INDEX mmr_bookings_created_by ON public.mmr_v2_bookings USING btree (created_by)",
+    "CREATE INDEX mmr_social_created_by ON public.mmr_v2_social USING btree (created_by)",
+    "CREATE UNIQUE INDEX mmr_v2_leads_instagram_sender_key ON public.mmr_v2_leads USING btree (instagram_account_id, instagram_sender_id)",
+    "CREATE INDEX mmr_akad_date ON public.mmr_v2_akad USING btree (tanggal)",
+    "CREATE INDEX mmr_v2_followups_lead ON public.mmr_v2_followups USING btree (lead_id, created_at DESC)",
+    "CREATE INDEX mmr_leads_intake_date ON public.mmr_v2_leads USING btree (tanggal_masuk)",
+    "CREATE INDEX mmr_akad_created_by ON public.mmr_v2_akad USING btree (created_by)",
+    "CREATE INDEX mmr_v2_meta_states_admin_idx ON public.mmr_v2_meta_states USING btree (admin_id)",
+    "CREATE UNIQUE INDEX mmr_booking_active_unit ON public.mmr_v2_bookings USING btree (unit_key) WHERE (status <> 'Batal'::text)",
+    "CREATE INDEX mmr_v2_meta_states_expiry_idx ON public.mmr_v2_meta_states USING btree (expires_at)",
+    "CREATE INDEX mmr_v2_leads_created ON public.mmr_v2_leads USING btree (created_at DESC, id)",
+    "CREATE INDEX mmr_v2_leads_creator ON public.mmr_v2_leads USING btree (created_by)",
+    "CREATE INDEX mmr_bookings_lead ON public.mmr_v2_bookings USING btree (lead_id)",
+    "CREATE INDEX mmr_bookings_cancelled_by ON public.mmr_v2_bookings USING btree (cancelled_by)",
+    "CREATE INDEX mmr_visits_lead ON public.mmr_v2_visits USING btree (lead_id, tanggal DESC)",
+    "CREATE INDEX mmr_v2_leads_phone ON public.mmr_v2_leads USING btree (telepon_normalized)",
+    "CREATE INDEX mmr_leads_source_date ON public.mmr_v2_leads USING btree (sumber, tanggal_masuk)",
+    "CREATE INDEX mmr_bookings_date ON public.mmr_v2_bookings USING btree (tanggal DESC, created_at DESC)",
+    "CREATE INDEX mmr_visits_created_by ON public.mmr_v2_visits USING btree (created_by)",
+    "CREATE INDEX mmr_v2_followups_creator ON public.mmr_v2_followups USING btree (created_by)",
+    "CREATE UNIQUE INDEX mmr_booking_active_lead ON public.mmr_v2_bookings USING btree (lead_id) WHERE (status <> 'Batal'::text)"
+  ],
+  "policies": [
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "profiles_insert_admin",
+      "with_check": "is_admin()"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "is_admin()",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "profiles_select_admin",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(id = auth.uid())",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "profiles_select_own",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "is_admin()",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "profiles_update_admin",
+      "with_check": "is_admin()"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(id = auth.uid())",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "profiles_update_own",
+      "with_check": "(id = auth.uid())"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_visits",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_add",
+      "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text]))))))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_visits",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_read",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_bookings",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_add",
+      "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text]))))))"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_bookings",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_booking_update",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_bookings",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_read",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_akad",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_add",
+      "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text]))))))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_akad",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_read",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_social",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_add",
+      "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text]))))))"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_social",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_edit",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_social",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_read",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_legacy_map",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_read",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_followups",
+      "permissive": "PERMISSIVE",
+      "policyname": "mmr_followups_add",
+      "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text]))))))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_followups",
+      "permissive": "PERMISSIVE",
+      "policyname": "mmr_followups_read",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_leads",
+      "permissive": "PERMISSIVE",
+      "policyname": "mmr_leads_add",
+      "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text]))))))"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_leads",
+      "permissive": "PERMISSIVE",
+      "policyname": "mmr_leads_edit",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_leads",
+      "permissive": "PERMISSIVE",
+      "policyname": "mmr_leads_read",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND p.active AND (p.role = ANY (ARRAY['admin'::text, 'marketing'::text])))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mmr_v2_meta_weekly",
+      "permissive": "PERMISSIVE",
+      "policyname": "active_read",
+      "with_check": null
+    }
+  ],
+  "triggers": [
+    "CREATE TRIGGER mmr_guard_profile_authority BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION mmr_v2_guard_profile_authority()",
+    "CREATE TRIGGER profiles_set_updated_at BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION set_profile_updated_at()",
+    "CREATE TRIGGER mmr_visit_event AFTER INSERT ON public.mmr_v2_visits FOR EACH ROW EXECUTE FUNCTION mmr_v2_visit_event()",
+    "CREATE TRIGGER mmr_booking_event AFTER INSERT OR UPDATE ON public.mmr_v2_bookings FOR EACH ROW EXECUTE FUNCTION mmr_v2_booking_event()",
+    "CREATE TRIGGER mmr_booking_validate BEFORE INSERT OR UPDATE ON public.mmr_v2_bookings FOR EACH ROW EXECUTE FUNCTION mmr_v2_booking_validate()",
+    "CREATE TRIGGER mmr_akad_event AFTER INSERT ON public.mmr_v2_akad FOR EACH ROW EXECUTE FUNCTION mmr_v2_akad_event()",
+    "CREATE TRIGGER mmr_social_stamp BEFORE UPDATE ON public.mmr_v2_social FOR EACH ROW EXECUTE FUNCTION mmr_v2_social_stamp()",
+    "CREATE TRIGGER mmr_followup_closing_guard BEFORE INSERT ON public.mmr_v2_followups FOR EACH ROW EXECUTE FUNCTION mmr_v2_followup_closing_guard()",
+    "CREATE TRIGGER mmr_followup_schedule AFTER INSERT ON public.mmr_v2_followups FOR EACH ROW EXECUTE FUNCTION mmr_v2_followup_schedule()",
+    "CREATE TRIGGER mmr_lead_chronology BEFORE INSERT OR UPDATE ON public.mmr_v2_leads FOR EACH ROW EXECUTE FUNCTION mmr_v2_lead_chronology()",
+    "CREATE TRIGGER mmr_lead_stamp BEFORE UPDATE ON public.mmr_v2_leads FOR EACH ROW EXECUTE FUNCTION mmr_v2_lead_stamp()",
+    "CREATE TRIGGER mmr_stage_guard BEFORE INSERT OR UPDATE ON public.mmr_v2_leads FOR EACH ROW EXECUTE FUNCTION mmr_v2_stage_guard()"
+  ],
+  "functions": [
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_guard_profile_authority",
+      "identity": "mmr_v2_guard_profile_authority()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_guard_profile_authority()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n if auth.uid() is not null and not public.is_admin() and (new.id is distinct from old.id or new.role is distinct from old.role or new.active is distinct from old.active or new.email is distinct from old.email) then raise exception 'Hanya administrator aktif dapat mengubah hak akses'; end if;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "set_profile_updated_at",
+      "identity": "set_profile_updated_at()",
+      "definition": "CREATE OR REPLACE FUNCTION public.set_profile_updated_at()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$ begin new.updated_at=now(); return new; end; $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "is_admin",
+      "identity": "is_admin()",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_admin()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select exists (\n    select 1 from public.profiles p\n    where p.id = auth.uid()\n      and p.role = 'admin'\n      and p.active = true\n  );\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_lead_stamp",
+      "identity": "mmr_v2_lead_stamp()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_lead_stamp()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n if new.id is distinct from old.id or new.lead_no is distinct from old.lead_no or new.created_by is distinct from old.created_by or new.created_at is distinct from old.created_at then raise exception 'Identitas lead tidak dapat diubah'; end if;\n new.updated_at=clock_timestamp(); return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_followup_schedule",
+      "identity": "mmr_v2_followup_schedule()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_followup_schedule()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n update public.mmr_v2_leads set next_followup=new.next_followup,status=case when status='Lead baru' then 'Dihubungi' else status end where id=new.lead_id and status<>'Batal';\n if not found then raise exception 'Lead tidak aktif atau tidak dapat diakses'; end if;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_stage_guard",
+      "identity": "mmr_v2_stage_guard()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_stage_guard()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n if tg_op='UPDATE' and new.status is distinct from old.status and exists(select 1 from public.mmr_v2_bookings b where b.lead_id=new.id and b.status<>'Batal') then raise exception 'Status closing mengikuti Booking/Akad aktif. Batalkan booking melalui administrator terlebih dahulu.'; end if;\n if new.status='Sudah survei' and (tg_op='INSERT' or new.status is distinct from old.status) and not exists(select 1 from public.mmr_v2_all_visits v where v.lead_id=new.id) then raise exception 'Catat kunjungan lokasi terlebih dahulu.'; end if;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_visit_event",
+      "identity": "mmr_v2_visit_event()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_visit_event()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare l public.mmr_v2_leads; begin\n select * into l from public.mmr_v2_leads where id=new.lead_id for update;\n if not found or (l.status='Batal' or exists(select 1 from public.mmr_v2_bookings b where b.lead_id=l.id and b.status='Akad')) then raise exception 'Lead tidak aktif atau sudah akad.'; end if;\n if new.tanggal<l.tanggal_masuk then raise exception 'Tanggal kunjungan mendahului tanggal masuk lead.'; end if;\n update public.mmr_v2_leads set status=case when exists(select 1 from public.mmr_v2_bookings b where b.lead_id=new.lead_id and b.status<>'Batal') then status else 'Sudah survei' end,next_followup=new.next_followup where id=new.lead_id;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_meta_consume",
+      "identity": "mmr_v2_meta_consume(text,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_meta_consume(p_state text, p_browser text)\n RETURNS SETOF mmr_v2_meta_states\n LANGUAGE sql\n SET search_path TO ''\nAS $function$\n delete from public.mmr_v2_meta_states s using public.mmr_v2_meta_connections c\n where s.state_hash=p_state and s.browser_hash=p_browser and s.expires_at>now()\n and s.scope=c.scope and s.revision=c.revision\n returning s.*;\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_booking_validate",
+      "identity": "mmr_v2_booking_validate()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_booking_validate()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare l public.mmr_v2_leads; begin\n select * into l from public.mmr_v2_leads where id=new.lead_id for update;\n if tg_op='INSERT' then\n  if not found or (l.status='Batal' or exists(select 1 from public.mmr_v2_bookings b where b.lead_id=l.id and b.status<>'Batal')) or new.status<>'Booking' then raise exception 'Lead tidak tersedia untuk booking.'; end if;\n  if not exists(select 1 from public.mmr_v2_all_visits v where v.lead_id=new.lead_id and v.tanggal<=new.tanggal) then raise exception 'Booking memerlukan kunjungan pada/sebelum tanggal booking.'; end if;\n  new.alasan_batal=null;new.cancelled_at=null;new.cancelled_by=null;\n else\n  if old.status<>'Booking' then raise exception 'Booking sudah final atau telah dibatalkan.'; end if;\n  if new.status='Akad' then\n   if not exists(select 1 from public.mmr_v2_akad a where a.booking_id=new.id) then raise exception 'Catat akad melalui form Akad.'; end if;\n  elsif new.status='Batal' then\n   if not public.is_admin() then raise exception 'Pembatalan booking hanya untuk administrator aktif.'; end if;\n   if exists(select 1 from public.mmr_v2_akad a where a.booking_id=new.id) then raise exception 'Booking sudah memiliki akad.'; end if;\n   if coalesce(length(trim(new.alasan_batal)),0)=0 then raise exception 'Alasan pembatalan wajib diisi.'; end if;\n   new.cancelled_at=clock_timestamp();new.cancelled_by=auth.uid();\n  else raise exception 'Gunakan form pembatalan atau form akad.';\n  end if;\n end if;\n new.updated_at=clock_timestamp();return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_booking_event",
+      "identity": "mmr_v2_booking_event()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_booking_event()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n update public.mmr_v2_leads set next_followup=case when new.status='Akad' then next_followup else new.next_followup end where id=new.lead_id;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_akad_event",
+      "identity": "mmr_v2_akad_event()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_akad_event()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare b public.mmr_v2_bookings; begin\n select * into b from public.mmr_v2_bookings where id=new.booking_id for update;\n if not found or b.status<>'Booking' then raise exception 'Akad memerlukan booking aktif.'; end if;\n if new.tanggal<b.tanggal then raise exception 'Tanggal akad mendahului tanggal booking.'; end if;\n update public.mmr_v2_bookings set status='Akad' where id=new.booking_id;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_followup_closing_guard",
+      "identity": "mmr_v2_followup_closing_guard()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_followup_closing_guard()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare l public.mmr_v2_leads; begin\n select * into l from public.mmr_v2_leads where id=new.lead_id for update;\n if not found or new.tanggal<l.tanggal_masuk or exists(select 1 from public.mmr_v2_bookings b where b.lead_id=l.id and b.status='Akad') then raise exception 'Lead sudah akad atau tanggal kontak tidak valid.'; end if;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_social_stamp",
+      "identity": "mmr_v2_social_stamp()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_social_stamp()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$ begin\n if new.id is distinct from old.id or new.created_at is distinct from old.created_at or new.created_by is distinct from old.created_by then raise exception 'Identitas catatan tidak dapat diubah';end if;\n new.updated_at=clock_timestamp();return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_dashboard",
+      "identity": "mmr_v2_dashboard(date,date)",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_dashboard(p_from date, p_to date)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE\n SET search_path TO ''\nAS $function$\ndeclare result jsonb;begin\n if p_from is null or p_to is null or p_to<p_from then raise exception 'Periode tidak valid';end if;\n if not exists(select 1 from public.profiles p where p.id=auth.uid() and p.active and p.role in ('admin','marketing')) then raise insufficient_privilege using message='Akun aktif diperlukan';end if;\n with cohort as materialized (\n  select l.*,exists(select 1 from public.mmr_v2_all_visits v where v.lead_id=l.id) surveyed from public.mmr_v2_pipeline l where l.tanggal_masuk between p_from and p_to\n ), visits_p as materialized(select * from public.mmr_v2_all_visits where tanggal between p_from and p_to),\n social_p as materialized(select s.*,(select count(*) from public.mmr_v2_leads l where l.sumber=s.platform and l.tanggal_masuk>=s.minggu and l.tanggal_masuk<s.minggu+7) organic_leads from public.mmr_v2_social s where s.minggu between p_from and p_to),\n k as(select count(*) leads,count(*) filter(where surveyed) surveyed,count(*) filter(where pipeline_status in ('Booking','Akad','Booking (riwayat)')) booking,count(*) filter(where pipeline_status='Akad') akad,count(*) filter(where pipeline_status='Batal') batal,count(*) filter(where pipeline_status='Lead baru') baru from cohort)\n select jsonb_build_object(\n 'kpi',(select to_jsonb(x) from(select k.*, (select count(*) from public.mmr_v2_pipeline where needs_followup_schedule and pipeline_status not in ('Akad','Batal')) pending_schedule,(select count(*) from cohort where pipeline_status='Booking (riwayat)') historical_booking, (select count(*) from visits_p) visits,(select coalesce(sum(biaya),0) from social_p) biaya,(select count(*) from public.mmr_v2_pipeline where pipeline_status not in ('Akad','Batal') and not needs_followup_schedule and next_followup<(now() at time zone 'Asia/Jakarta')::date) overdue,case when k.leads=0 then null else (select coalesce(sum(biaya),0) from social_p)/k.leads end cpl from k)x),\n 'sources',coalesce((select jsonb_agg(to_jsonb(x) order by x.leads desc,x.sumber) from(select sumber,count(*) leads,count(*) filter(where surveyed) survei,count(*) filter(where pipeline_status in ('Booking','Akad','Booking (riwayat)')) booking,count(*) filter(where pipeline_status='Akad') akad from cohort group by sumber)x),'[]'::jsonb),\n 'statuses',coalesce((select jsonb_agg(jsonb_build_array(pipeline_status,n) order by n desc,pipeline_status) from(select pipeline_status,count(*) n from cohort group by pipeline_status)x),'[]'::jsonb),\n 'payments',coalesce((select jsonb_agg(jsonb_build_array(pembayaran,n) order by n desc,pembayaran) from(select payment pembayaran,count(*) n from(select b.pembayaran payment from public.mmr_v2_bookings b join cohort c on c.id=b.lead_id where b.status<>'Batal' union all select case when upper(replace(m.source_snapshot->>'pembayaran',' ',''))='KPR' then 'KPR' else coalesce(nullif(m.source_snapshot->>'pembayaran',''),'Belum dicatat') end from public.mmr_v2_legacy_map m join cohort c on c.id=m.lead_id where c.pipeline_status='Booking (riwayat)') payments_all group by payment)x),'[]'::jsonb),\n 'sales',coalesce((select jsonb_agg(to_jsonb(x) order by x.leads desc,x.sales) from(select names.sales,(select count(*) from cohort c where c.sales=names.sales) leads,(select count(*) from visits_p v where v.sales=names.sales) visits,(select count(*) from cohort c where c.sales=names.sales and c.pipeline_status in ('Booking','Akad','Booking (riwayat)')) booking,(select count(*) from cohort c where c.sales=names.sales and c.pipeline_status='Akad') akad,(select count(*) from public.mmr_v2_pipeline c where c.sales=names.sales and c.pipeline_status not in ('Akad','Batal') and not c.needs_followup_schedule and c.next_followup<(now() at time zone 'Asia/Jakarta')::date) overdue from(select sales from public.mmr_v2_pipeline union select sales from visits_p)names)x),'[]'::jsonb),\n 'objections',coalesce((select jsonb_agg(to_jsonb(x) order by x.n desc,x.label) from(select coalesce(nullif(keberatan,''),'Tidak diisi') label,count(*) n from visits_p group by coalesce(nullif(keberatan,''),'Tidak diisi'))x),'[]'::jsonb),\n 'interests',coalesce((select jsonb_agg(to_jsonb(x) order by x.n desc,x.label) from(select coalesce(minat,'Belum dicatat') label,count(*) n from visits_p group by coalesce(minat,'Belum dicatat'))x),'[]'::jsonb),\n 'weeks',coalesce((select jsonb_agg(to_jsonb(x) order by x.minggu) from(select p_from+i*7 minggu,(select count(*) from public.mmr_v2_leads l where l.tanggal_masuk>=p_from+i*7 and l.tanggal_masuk<p_from+(i+1)*7) leads,(select count(*) from public.mmr_v2_all_visits v where v.tanggal>=p_from+i*7 and v.tanggal<p_from+(i+1)*7) visits from generate_series(0,7)i)x),'[]'::jsonb),\n 'social',coalesce((select jsonb_agg(to_jsonb(x) order by x.platform) from(select platform,sum(posting) posting,sum(reach) reach,sum(engagement) engagement,sum(klik) klik,sum(dm) dm,sum(organic_leads) leads,sum(biaya) biaya,case when sum(organic_leads)=0 then null else sum(biaya)/sum(organic_leads) end cpl,case when sum(reach)=0 then null else sum(engagement)::numeric/sum(reach) end engagement_rate from social_p group by platform)x),'[]'::jsonb)\n ) into result;\n return result;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_lead_chronology",
+      "identity": "mmr_v2_lead_chronology()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_lead_chronology()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n if new.status<>'Batal' and new.next_followup<new.tanggal_masuk then raise exception 'Jadwal follow-up mendahului tanggal masuk lead.';end if;\n if tg_op='UPDATE' and new.tanggal_masuk is distinct from old.tanggal_masuk then\n  if exists(select 1 from public.mmr_v2_all_visits v where v.lead_id=new.id and v.tanggal<new.tanggal_masuk) or exists(select 1 from public.mmr_v2_followups f where f.lead_id=new.id and f.tanggal<new.tanggal_masuk) then raise exception 'Tanggal masuk melewati kunjungan atau follow-up yang sudah tercatat.';end if;\n end if;\n return new;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_period_bounds",
+      "identity": "mmr_v2_period_bounds()",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_period_bounds()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE\n SET search_path TO ''\nAS $function$\ndeclare result jsonb;begin\n if not exists(select 1 from public.profiles where id=auth.uid() and active and role in ('admin','marketing')) then raise insufficient_privilege using message='Akun aktif diperlukan';end if;\n select jsonb_build_object('from',coalesce(min(d),(now() at time zone 'Asia/Jakarta')::date),'to',greatest(coalesce(max(d),(now() at time zone 'Asia/Jakarta')::date),(now() at time zone 'Asia/Jakarta')::date)) into result\n from(select tanggal_masuk d from public.mmr_v2_leads union all select tanggal from public.mmr_v2_all_visits union all select minggu from public.mmr_v2_social)dates;\n return result;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "name": "mmr_v2_meta_start",
+      "identity": "mmr_v2_meta_start(uuid,text,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.mmr_v2_meta_start(p_admin uuid, p_state text, p_browser text)\n RETURNS uuid\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare r uuid;\nbegin\n if not exists(select 1 from public.profiles where id=p_admin and active and role='admin') then raise exception 'Admin required'; end if;\n insert into public.mmr_v2_meta_connections(scope) values('development') on conflict do nothing;\n update public.mmr_v2_meta_connections set revision=gen_random_uuid(),updated_at=now() where scope='development' returning revision into r;\n delete from public.mmr_v2_meta_states where scope='development';\n insert into public.mmr_v2_meta_states values(p_state,p_browser,'development',r,p_admin,now()+interval '10 minutes');\n return r;\nend $function$\n"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "profiles_id_fkey",
+      "table": "profiles",
+      "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "profiles_pkey",
+      "table": "profiles",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "profiles_role_check",
+      "table": "profiles",
+      "definition": "CHECK ((role = ANY (ARRAY['admin'::text, 'marketing'::text])))"
+    },
+    {
+      "name": "mmr_v2_visits_check",
+      "table": "mmr_v2_visits",
+      "definition": "CHECK ((next_followup >= tanggal))"
+    },
+    {
+      "name": "mmr_v2_visits_created_by_fkey",
+      "table": "mmr_v2_visits",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_visits_lead_id_fkey",
+      "table": "mmr_v2_visits",
+      "definition": "FOREIGN KEY (lead_id) REFERENCES mmr_v2_leads(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "mmr_v2_visits_minat_check",
+      "table": "mmr_v2_visits",
+      "definition": "CHECK ((minat = ANY (ARRAY['Tinggi'::text, 'Sedang'::text, 'Rendah'::text])))"
+    },
+    {
+      "name": "mmr_v2_visits_pkey",
+      "table": "mmr_v2_visits",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "mmr_v2_visits_sales_check",
+      "table": "mmr_v2_visits",
+      "definition": "CHECK ((length(TRIM(BOTH FROM sales)) > 0))"
+    },
+    {
+      "name": "mmr_v2_visits_unit_check",
+      "table": "mmr_v2_visits",
+      "definition": "CHECK ((length(TRIM(BOTH FROM unit)) > 0))"
+    },
+    {
+      "name": "mmr_v2_bookings_cancelled_by_fkey",
+      "table": "mmr_v2_bookings",
+      "definition": "FOREIGN KEY (cancelled_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_bookings_check",
+      "table": "mmr_v2_bookings",
+      "definition": "CHECK ((next_followup >= tanggal))"
+    },
+    {
+      "name": "mmr_v2_bookings_check1",
+      "table": "mmr_v2_bookings",
+      "definition": "CHECK (((status <> 'Batal'::text) OR (length(TRIM(BOTH FROM alasan_batal)) > 0)))"
+    },
+    {
+      "name": "mmr_v2_bookings_created_by_fkey",
+      "table": "mmr_v2_bookings",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_bookings_lead_id_fkey",
+      "table": "mmr_v2_bookings",
+      "definition": "FOREIGN KEY (lead_id) REFERENCES mmr_v2_leads(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "mmr_v2_bookings_nominal_booking_check",
+      "table": "mmr_v2_bookings",
+      "definition": "CHECK ((nominal_booking >= (0)::numeric))"
+    },
+    {
+      "name": "mmr_v2_bookings_pembayaran_check",
+      "table": "mmr_v2_bookings",
+      "definition": "CHECK ((pembayaran = ANY (ARRAY['KPR'::text, 'Cash Keras'::text, 'Cash Bertahap'::text])))"
+    },
+    {
+      "name": "mmr_v2_bookings_pkey",
+      "table": "mmr_v2_bookings",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "mmr_v2_bookings_status_check",
+      "table": "mmr_v2_bookings",
+      "definition": "CHECK ((status = ANY (ARRAY['Booking'::text, 'Akad'::text, 'Batal'::text])))"
+    },
+    {
+      "name": "mmr_v2_bookings_unit_check",
+      "table": "mmr_v2_bookings",
+      "definition": "CHECK ((length(TRIM(BOTH FROM unit)) > 0))"
+    },
+    {
+      "name": "mmr_v2_akad_booking_id_fkey",
+      "table": "mmr_v2_akad",
+      "definition": "FOREIGN KEY (booking_id) REFERENCES mmr_v2_bookings(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "mmr_v2_akad_booking_id_key",
+      "table": "mmr_v2_akad",
+      "definition": "UNIQUE (booking_id)"
+    },
+    {
+      "name": "mmr_v2_akad_created_by_fkey",
+      "table": "mmr_v2_akad",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_akad_nomor_referensi_check",
+      "table": "mmr_v2_akad",
+      "definition": "CHECK ((length(TRIM(BOTH FROM nomor_referensi)) > 0))"
+    },
+    {
+      "name": "mmr_v2_akad_pkey",
+      "table": "mmr_v2_akad",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "mmr_v2_social_biaya_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((biaya >= (0)::numeric))"
+    },
+    {
+      "name": "mmr_v2_social_created_by_fkey",
+      "table": "mmr_v2_social",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_social_dm_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((dm >= 0))"
+    },
+    {
+      "name": "mmr_v2_social_engagement_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((engagement >= 0))"
+    },
+    {
+      "name": "mmr_v2_social_klik_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((klik >= 0))"
+    },
+    {
+      "name": "mmr_v2_social_minggu_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((EXTRACT(isodow FROM minggu) = (1)::numeric))"
+    },
+    {
+      "name": "mmr_v2_social_minggu_platform_key",
+      "table": "mmr_v2_social",
+      "definition": "UNIQUE (minggu, platform)"
+    },
+    {
+      "name": "mmr_v2_social_pkey",
+      "table": "mmr_v2_social",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "mmr_v2_social_platform_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((platform = ANY (ARRAY['Instagram'::text, 'TikTok'::text, 'Threads'::text, 'Facebook'::text, 'YouTube'::text])))"
+    },
+    {
+      "name": "mmr_v2_social_posting_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((posting >= 0))"
+    },
+    {
+      "name": "mmr_v2_social_reach_check",
+      "table": "mmr_v2_social",
+      "definition": "CHECK ((reach >= 0))"
+    },
+    {
+      "name": "mmr_v2_legacy_map_lead_id_fkey",
+      "table": "mmr_v2_legacy_map",
+      "definition": "FOREIGN KEY (lead_id) REFERENCES mmr_v2_leads(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "mmr_v2_legacy_map_lead_id_key",
+      "table": "mmr_v2_legacy_map",
+      "definition": "UNIQUE (lead_id)"
+    },
+    {
+      "name": "mmr_v2_legacy_map_pkey",
+      "table": "mmr_v2_legacy_map",
+      "definition": "PRIMARY KEY (legacy_id)"
+    },
+    {
+      "name": "mmr_v2_followups_check",
+      "table": "mmr_v2_followups",
+      "definition": "CHECK ((next_followup >= tanggal))"
+    },
+    {
+      "name": "mmr_v2_followups_created_by_fkey",
+      "table": "mmr_v2_followups",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_followups_hasil_check",
+      "table": "mmr_v2_followups",
+      "definition": "CHECK ((length(TRIM(BOTH FROM hasil)) > 0))"
+    },
+    {
+      "name": "mmr_v2_followups_lead_id_fkey",
+      "table": "mmr_v2_followups",
+      "definition": "FOREIGN KEY (lead_id) REFERENCES mmr_v2_leads(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "mmr_v2_followups_metode_check",
+      "table": "mmr_v2_followups",
+      "definition": "CHECK ((metode = ANY (ARRAY['WhatsApp'::text, 'Telepon'::text, 'Pertemuan'::text, 'Lainnya'::text])))"
+    },
+    {
+      "name": "mmr_v2_followups_pkey",
+      "table": "mmr_v2_followups",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "mmr_v2_leads_budget_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK ((budget >= (0)::numeric))"
+    },
+    {
+      "name": "mmr_v2_leads_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK (((status = 'Batal'::text) OR (next_followup IS NOT NULL)))"
+    },
+    {
+      "name": "mmr_v2_leads_created_by_fkey",
+      "table": "mmr_v2_leads",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "mmr_v2_leads_instagram_identity_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK ((((instagram_account_id IS NULL) AND (instagram_sender_id IS NULL)) OR ((instagram_account_id IS NOT NULL) AND (instagram_sender_id IS NOT NULL) AND (instagram_account_id ~ '^[0-9]+$'::text) AND (instagram_sender_id ~ '^[0-9]+$'::text))))"
+    },
+    {
+      "name": "mmr_v2_leads_lead_no_key",
+      "table": "mmr_v2_leads",
+      "definition": "UNIQUE (lead_no)"
+    },
+    {
+      "name": "mmr_v2_leads_nama_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK (((length(TRIM(BOTH FROM nama)) >= 1) AND (length(TRIM(BOTH FROM nama)) <= 150)))"
+    },
+    {
+      "name": "mmr_v2_leads_pkey",
+      "table": "mmr_v2_leads",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "mmr_v2_leads_sales_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK ((length(TRIM(BOTH FROM sales)) > 0))"
+    },
+    {
+      "name": "mmr_v2_leads_status_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK ((status = ANY (ARRAY['Lead baru'::text, 'Dihubungi'::text, 'Jadwal survei'::text, 'Sudah survei'::text, 'Batal'::text])))"
+    },
+    {
+      "name": "mmr_v2_leads_sumber_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK ((length(TRIM(BOTH FROM sumber)) > 0))"
+    },
+    {
+      "name": "mmr_v2_leads_telepon_check",
+      "table": "mmr_v2_leads",
+      "definition": "CHECK (((length(TRIM(BOTH FROM telepon)) >= 8) AND (length(TRIM(BOTH FROM telepon)) <= 30)))"
+    },
+    {
+      "name": "mmr_v2_meta_connections_connected_by_fkey",
+      "table": "mmr_v2_meta_connections",
+      "definition": "FOREIGN KEY (connected_by) REFERENCES profiles(id)"
+    },
+    {
+      "name": "mmr_v2_meta_connections_pkey",
+      "table": "mmr_v2_meta_connections",
+      "definition": "PRIMARY KEY (scope)"
+    },
+    {
+      "name": "mmr_v2_meta_connections_scope_check",
+      "table": "mmr_v2_meta_connections",
+      "definition": "CHECK ((scope = 'development'::text))"
+    },
+    {
+      "name": "mmr_v2_meta_connections_status_check",
+      "table": "mmr_v2_meta_connections",
+      "definition": "CHECK ((status = ANY (ARRAY['not_connected'::text, 'awaiting_asset'::text, 'connected'::text, 'reconnect_required'::text])))"
+    },
+    {
+      "name": "mmr_v2_meta_states_admin_id_fkey",
+      "table": "mmr_v2_meta_states",
+      "definition": "FOREIGN KEY (admin_id) REFERENCES profiles(id)"
+    },
+    {
+      "name": "mmr_v2_meta_states_pkey",
+      "table": "mmr_v2_meta_states",
+      "definition": "PRIMARY KEY (state_hash)"
+    },
+    {
+      "name": "mmr_v2_meta_states_scope_fkey",
+      "table": "mmr_v2_meta_states",
+      "definition": "FOREIGN KEY (scope) REFERENCES mmr_v2_meta_connections(scope)"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_asset_id_check",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "CHECK ((asset_id ~ '^[0-9]+$'::text))"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_check",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "CHECK ((end_date = (start_date + 6)))"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_pkey",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "PRIMARY KEY (scope, asset_id, metric, start_date)"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_platform_check",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "CHECK ((platform = ANY (ARRAY['Facebook'::text, 'Instagram'::text])))"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_scope_check",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "CHECK ((scope = 'development'::text))"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_timezone_check",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "CHECK ((timezone = 'America/Los_Angeles'::text))"
+    },
+    {
+      "name": "mmr_v2_meta_weekly_value_check",
+      "table": "mmr_v2_meta_weekly",
+      "definition": "CHECK ((value >= 0))"
+    }
+  ],
+  "column_grants": [
+    {
+      "attname": "next_followup",
+      "relname": "mmr_v2_bookings",
+      "rolname": "authenticated",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "attname": "status",
+      "relname": "mmr_v2_bookings",
+      "rolname": "authenticated",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "attname": "alasan_batal",
+      "relname": "mmr_v2_bookings",
+      "rolname": "authenticated",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "attname": "cancelled_at",
+      "relname": "mmr_v2_bookings",
+      "rolname": "authenticated",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "attname": "cancelled_by",
+      "relname": "mmr_v2_bookings",
+      "rolname": "authenticated",
+      "privilege_type": "UPDATE"
+    }
+  ]
+}

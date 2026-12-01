@@ -349,3 +349,10 @@ html[data-mmr-color] .sidebar .brand #roleBadge{margin-top:0!important}
 .auth-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:24px}
 .auth-brand img{display:block;width:100%;height:auto;object-fit:contain;border-radius:0}
 .auth-brand small{font-size:13px;color:var(--muted)}
+
+/* The email recovery form keeps the same dark surface as normal login. */
+html[data-mmr-color] #authScreen .reset-panel{background:var(--input);border-color:var(--line);color:var(--ink)}
+html[data-mmr-color] #authScreen .reset-panel label{color:var(--muted)}
+html[data-mmr-color] #authScreen .reset-panel input{background:var(--input);color:var(--ink);border-color:var(--line);min-width:0}
+html[data-mmr-color] #authScreen .reset-cancel{background:var(--soft);color:var(--ink)}
+@media(max-width:760px){html[data-mmr-color] #authScreen .reset-panel :is(input,button){min-height:44px}html[data-mmr-color] #authScreen .reset-panel input{font-size:16px;width:100%}}
