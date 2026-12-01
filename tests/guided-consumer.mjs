@@ -124,7 +124,31 @@ async function checkLead(source){
  return 6;
 }
 
+
+async function checkCompactTables(){
+ const lead={id:'l1',lead_no:1,nama:'Test <img>',tanggal_masuk:'2026-12-01',telepon:'08123456789',sumber:'Instagram',kampanye:'Promo akhir tahun',tipe_unit:'Type 36',budget:170000000,status:'Dihubungi',legacy_status:'Tertarik',sales:'Sales 1',next_followup:'2026-12-02'};
+ const visits={tanggal:'2026-12-01',lead_id:'l1',lead_name:lead.nama,lead_no:1,unit:'A-01',sales:'Sales 1',minat:'Tinggi',keberatan:'Harga',tindak_lanjut:'Hubungi kembali'};
+ const booking={tanggal:'2026-12-01',lead_id:'l1',mmr_v2_leads:lead,unit:'A-01',pembayaran:'KPR',nominal_booking:1000000,status:'Akad',mmr_v2_akad:[{tanggal:'2026-12-02',nomor_referensi:'AK-001'}]};
+ for(const kind of ['leads','visits','bookings']){
+  const {nodes,document,Element}=mockDom(),prefix=kind==='leads'?'crm':'journey-'+kind;
+  for(const suffix of ['error','body','search','from','to','status','stage','due','count','prev','next']){const e=new Element();e.value='';nodes.set(prefix+'-'+suffix,e);}
+  const record=kind==='leads'?lead:kind==='visits'?visits:booking;
+  const sb={from:()=>{const q={select(){return q;},order(){return q;},range(){return q;},then(resolve){resolve({data:[record],count:1});}};return q;}};
+  const window={};
+  const script=sources[kind==='leads'?'crm-v2.js':'crm-journey.js'];
+  new Function('document','window','sb',script.replace(ending,kind==='leads'?' window.loadTable=load;':' window.loadTable=loadList;'))(document,window,sb);
+  await window.loadTable(kind==='leads'?undefined:kind);
+  const html=nodes.get(prefix+'-body').innerHTML;
+  assert(!html.includes('<br'),'One-line cells for '+kind);
+  assert((html.match(/<td\b/g)||[]).length===(kind==='leads'?13:kind==='visits'?9:10),'Separate columns for '+kind);
+  assert(html.includes('Test &lt;img&gt;'),'Escape names for '+kind);
+  assert(html.includes(kind==='leads'?'Promo akhir tahun':kind==='visits'?'Hubungi kembali':'AK-001'),'Preserve details for '+kind);
+ }
+ return 3;
+}
+
 const journeyCount=await checkJourney(sources['crm-journey.js']);
 const inboxCount=await checkInbox(sources['crm-inbox.js']);
 const leadCount=await checkLead(sources['crm-v2.js']);
-console.log({journeyCases:journeyCount,inboxChecks:inboxCount,leadChecks:leadCount});
+const tableCount=await checkCompactTables();
+console.log({journeyCases:journeyCount,inboxChecks:inboxCount,leadChecks:leadCount,compactTables:tableCount});

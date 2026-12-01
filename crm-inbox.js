@@ -60,9 +60,9 @@
   list.querySelectorAll('[data-sender]').forEach(row=>row.classList.toggle('selected',row.dataset.sender===person.sender_id));
   const back=action('← Daftar percakapan',()=>{host.classList.remove('inbox-open');},detail);back.classList.add('inbox-back');
   text('h3',person.username?'@'+person.username:'Pengirim '+person.sender_id,detail);
-  text('p','20 pesan terbaru yang tersedia • Dibaca dari atas ke bawah • Waktu WIB.',detail).className='hint';
+  text('small','20 pesan terbaru · WIB',detail).className='inbox-meta';
   const nextBox=text('div','',detail);nextBox.className='inbox-next';
-  text('p','Tertarik membeli? Simpan pengirim sebagai lead, lalu lanjutkan follow-up dan booking.',nextBox);
+  text('p','Simpan pengirim sebagai lead untuk ditindaklanjuti.',nextBox);
   const leadButton=action('Simpan sebagai Lead',convert,nextBox);leadButton.className='btn primary';
   const identity=await sb.from('mmr_v2_leads').select('id,lead_no').eq('instagram_account_id',person.account_id).eq('instagram_sender_id',person.sender_id).limit(1);
   if(seq!==generation)return;
@@ -116,7 +116,7 @@
   const social=document.getElementById('page-social');if(!social)return;
   host=document.createElement('div');host.className='panel';host.id='instagram-inbox';
   text('h2','Pesan Instagram → Lead',host);
-  text('p','1. Pilih percakapan   →   2. Simpan sebagai lead   →   3. Lanjutkan proses konsumen',host).className='hint';
+  text('p','Pilih percakapan untuk ditindaklanjuti.',host).className='hint';
   status=text('p','Klik Muat Inbox untuk membaca percakapan yang diizinkan Meta.',host);status.setAttribute('role','status');
   action('Muat Inbox',()=>load(),host);
   const layout=text('div','',host);layout.className='inbox-layout';
