@@ -35,6 +35,26 @@ assert(html.includes('Funnel Penjualan')&&html.includes('Leads per Sumber')&&htm
 assert(html.includes('<svg')&&!html.includes('trend-bars'),'Area replaces bars');
 assert(pies===2,'Both pie charts still render');
 assert(nodes.get('analytics-error').hidden,'No period element error');
-return 'PASS: empty/zero/single/8-week area, chronological points, values, dashboard rendering, grouped tables, pie rendering.';
+
+const queries=[];
+sb.rpc=async(name,args)=>{
+ assert(name==='mmr_v2_dashboard','Reuse existing authorized reader');
+ assert(args.p_to>=args.p_from,'Extension validates short filter range');
+ queries.push(args);
+ const weeks=Array.from({length:8},(_,i)=>{const day=new Date(args.p_from+'T12:00:00Z');day.setUTCDate(day.getUTCDate()+7*i);return {minggu:day.toISOString().slice(0,10),leads:i,visits:i};});
+ return {data:{...report,kpi:{...report.kpi,leads:args.p_from==='2026-11-01'?61:999},weeks}};
+};
+nodes.get('analytics-to').value='2026-11-02';
+await window.chartTest.dashboard();
+const full=nodes.get('analytics-content').innerHTML;
+assert(queries.length===2,'Two reads supply twelve weeks');
+assert(queries[1].p_from==='2026-12-27','Extension starts exactly eight weeks later');
+assert((full.match(/<circle/g)||[]).length===24,'All twelve weeks have both series');
+assert(full.includes('Total Leads</span><b>61</b>'),'KPI retains original selected range');
+assert(full.lastIndexOf('class="area-fill')<full.indexOf('class="area-line'),'Both fills precede both lines');
+assert(full.includes('r="5"')&&full.includes('r="2.7"'),'Coincident series use distinct nested markers');
+assert(full.includes('Tren 12 Minggu'),'Twelve-week panel title');
+
+return 'PASS: empty/zero/single/12-week area, coincident series, nested markers, original KPI range, existing reader, grouped tables and pie rendering.';
 
 })());

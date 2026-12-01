@@ -239,3 +239,15 @@ html[data-mmr-color] .list-filters .toolbar-create{margin-left:auto;flex:0 0 aut
  html[data-mmr-color] .list-filters>.btn{min-height:44px}
  html[data-mmr-color] .list-filters .toolbar-create{margin-left:auto}
 }
+
+/* Distinct coincident series: blue outer line/markers, gold inner dashes/markers. */
+html[data-mmr-color] .area-line.leads{stroke:#8EB7D7;stroke-width:4.5}
+html[data-mmr-color] .area-line.visits{stroke:#E2BE70;stroke-width:2.5;stroke-dasharray:7 5}
+html[data-mmr-color] .area-fill.leads{fill:#8EB7D7;fill-opacity:.16}
+html[data-mmr-color] .area-fill.visits{fill:#E2BE70;fill-opacity:.09}
+html[data-mmr-color] .area-point.leads{fill:var(--panel);stroke:#8EB7D7;stroke-width:2}
+html[data-mmr-color] .area-point.visits{fill:#E2BE70;stroke:var(--panel);stroke-width:.8}
+html[data-mmr-color] .chart-key .lead-key{background:#8EB7D7}
+html[data-mmr-color] .chart-key .visit-key{background:#E2BE70}
+html[data-mmr-color] .trend-area{min-width:720px;width:100%;max-height:none}
+html[data-mmr-color] #page-crm-dashboard .pie3d-dot{box-shadow:0 0 0 1px #ffffff24}

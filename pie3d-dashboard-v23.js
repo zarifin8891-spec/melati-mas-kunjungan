@@ -2,28 +2,28 @@
   if (window.__melatiPie3dReadyV23) return;
   window.__melatiPie3dReadyV23 = true;
 
-  // Vibrant, balanced palette for the approved navy Dashboard theme.
+  // Muted jewel palette for Premium Dark; category identities remain stable.
   // Fixed colors for recognized categories prevent colors from changing when
   // filtering or when the category ranking changes.
   const PALETTES = {
-    pembayaran: ['#4F8CF7', '#FFB547', '#A16AE8', '#19B6AE', '#F36C83', '#58B8ED'],
-    status: ['#4F8CF7', '#A16AE8', '#15B890', '#F36C83', '#FFB547', '#58B8ED'],
-    default: ['#4F8CF7', '#FFB547', '#15B890', '#A16AE8', '#F36C83', '#58B8ED']
+    pembayaran: ['#739CBD', '#D8B46A', '#AC97C7', '#74B4AA', '#CE8F9E', '#8DB6C9'],
+    status: ['#739CBD', '#AC97C7', '#87B59F', '#CE8F9E', '#D8B46A', '#8DB6C9'],
+    default: ['#739CBD', '#D8B46A', '#87B59F', '#AC97C7', '#CE8F9E', '#8DB6C9']
   };
   const CATEGORY_COLORS = {
     pembayaran: {
-      'KPR': '#4F8CF7',
-      'Cash Keras': '#FFB547',
-      'Cash Bertahap': '#A16AE8'
+      'KPR': '#739CBD',
+      'Cash Keras': '#D8B46A',
+      'Cash Bertahap': '#AC97C7'
     },
     status: {
-      'Lead baru': '#4F8CF7', 'Dihubungi': '#A16AE8', 'Jadwal survei': '#FFB547',
-      'Sudah survei': '#58B8ED', 'Booking (riwayat)': '#15B890', 'Booking': '#15B890', 'Akad': '#19B6AE', 'Batal': '#F36C83',
-      'Hanya tanya harga/Lihat Lokasi': '#4F8CF7',
-      'Tertarik tapi masih membandingkan': '#A16AE8',
-      'Closing/Booking': '#15B890',
-      'Tidak lanjut/Cari perumahan lain': '#F36C83',
-      'Siap Booking/Minta Simulasi KPR': '#FFB547'
+      'Lead baru': '#739CBD', 'Dihubungi': '#AC97C7', 'Jadwal survei': '#D8B46A',
+      'Sudah survei': '#8DB6C9', 'Booking (riwayat)': '#87B59F', 'Booking': '#87B59F', 'Akad': '#74B4AA', 'Batal': '#CE8F9E',
+      'Hanya tanya harga/Lihat Lokasi': '#739CBD',
+      'Tertarik tapi masih membandingkan': '#AC97C7',
+      'Closing/Booking': '#87B59F',
+      'Tidak lanjut/Cari perumahan lain': '#CE8F9E',
+      'Siap Booking/Minta Simulasi KPR': '#D8B46A'
     }
   };
 
