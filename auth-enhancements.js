@@ -125,7 +125,6 @@
     if (!authCard || !loginForm || document.getElementById('resetPasswordPanel')) return null;
     injectStyles();
     loginForm.style.display = 'none';
-    document.getElementById('recoveryCode')?.closest('details')?.remove();
     const panel = document.createElement('div');
     panel.id = 'resetPasswordPanel';
     panel.className = 'reset-panel';
@@ -172,49 +171,11 @@
     });
   }
 
-  function addRecoveryCodeForm() {
-    const loginForm = document.getElementById('loginForm');
-    if (!loginForm) return;
-    injectStyles();
-    const details = document.createElement('details');
-    details.className = 'reset-panel';
-    details.innerHTML = '<summary>Saya punya kode reset</summary><form><div class="reset-field"><label for="recoveryEmail">Email akun</label><input id="recoveryEmail" type="email" autocomplete="email" required></div><div class="reset-field"><label for="recoveryCode">Kode dari email</label><input id="recoveryCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]+" required></div><div class="reset-actions"><button class="reset-submit" type="submit">Verifikasi Kode</button></div></form>';
-    loginForm.after(details);
-    const form = details.querySelector('form');
-    details.addEventListener('toggle', () => {
-      const email = form.querySelector('#recoveryEmail');
-      if (details.open && !email.value) email.value = document.getElementById('authEmail').value;
-    });
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const email = form.querySelector('#recoveryEmail').value.trim();
-      const token = form.querySelector('#recoveryCode').value.trim();
-      const button = form.querySelector('button');
-      button.disabled = true;
-      try {
-        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
-        if (error || !data.session) {
-          window.msg?.('Kode tidak dapat diverifikasi. Periksa kode dari email reset terbaru.', true);
-          return;
-        }
-        document.getElementById('authMsg').style.display = 'none';
-        document.getElementById('authScreen').style.display = 'flex';
-        document.getElementById('appShell').style.display = 'none';
-        buildResetPanel();
-      } catch (error) {
-        window.msg?.(friendlyAuthError(error.message), true);
-      } finally {
-        button.disabled = false;
-      }
-    });
-  }
-
   function init() {
     addPasswordToggle();
     improveMessages();
     addForgotPassword();
     handlePasswordRecovery();
-    addRecoveryCodeForm();
     const errorCode = new URLSearchParams(window.location.hash.slice(1)).get('error_code');
     if (errorCode === 'otp_expired') {
       window.msg?.('Tautan reset sudah terpakai atau kedaluwarsa. Minta email reset baru.', true);
