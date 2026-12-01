@@ -1,0 +1,183 @@
+/* Global Foundation Premium Dark; retains compact operational spacing. */
+html[data-mmr-color]{
+ color-scheme:dark;--bg:#111720;--panel:#1B2532;--ink:#E9EEF4;--muted:#AEBBC9;
+ --soft:#243344;--line:#354355;--focus-ring:#536C85;--surface-raised:#223041;--input:#121C28;
+ --danger:#FFB4AA;--warn:#F4CF7C;--chat-brand:var(--accent);--chat-soft:#26384B;
+ --shadow:0 5px 18px #00000026;--radius:14px;
+}
+html[data-mmr-color="navy"]{--accent:#80B7E6}
+html[data-mmr-color="teal"]{--accent:#70CFB5}
+html[data-mmr-color="purple"]{--accent:#BCA0EE}
+html[data-mmr-color="maroon"]{--accent:#F1A1B8}
+html[data-mmr-color="slate"]{--accent:#ACC2D8}
+html[data-mmr-color] body,html[data-mmr-color] .main{background:var(--bg);color:var(--ink)}
+html[data-mmr-color] .sidebar{background:linear-gradient(165deg,#1B2736,#111A26);border-right:1px solid var(--line);box-shadow:3px 0 15px #00000022}
+html[data-mmr-color] .sidebar .brand{border-bottom:1px solid var(--line)}
+html[data-mmr-color] .nav button{color:var(--muted);border:1px solid transparent;border-radius:9px}
+html[data-mmr-color] .nav button.active{background:var(--soft);color:var(--ink);border-color:var(--line);box-shadow:inset 3px 0 var(--accent)}
+html[data-mmr-color] .nav button:hover{background:var(--surface-raised);color:var(--ink)}
+html[data-mmr-color] .sidebar :is(.foot,.brand small){color:var(--muted)}
+html[data-mmr-color] .topbar{background:linear-gradient(135deg,#202D3D,#192331);border-bottom:1px solid var(--line);box-shadow:0 3px 10px #00000020}
+html[data-mmr-color] .topbar h1{color:var(--ink)}
+html[data-mmr-color] :is(.panel,.card,.analytics-kpis .card){background:linear-gradient(145deg,#202C3B,var(--panel) 65%);border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 16px #00000026,inset 0 1px 0 #ffffff06;color:var(--ink)}
+html[data-mmr-color] .panel-head{border-bottom:1px solid var(--line)}
+html[data-mmr-color] :is(.panel-head h2,.section-caption){color:var(--ink)}
+html[data-mmr-color] .analytics-kpis .card{border-top:2px solid var(--accent)}
+html[data-mmr-color] .analytics-kpis .card:nth-child(3n+2){border-top-color:#f3b73b}
+html[data-mmr-color] .analytics-kpis .card:nth-child(3n){border-top-color:#a78be0}
+html[data-mmr-color] .analytics-kpis b{color:var(--ink)}
+html[data-mmr-color] .analytics{color:var(--ink)}
+html[data-mmr-color] :is(.btn,.iconbtn){border:1px solid var(--line);border-radius:9px;box-shadow:0 2px 5px #00000020;transition:background .12s ease,box-shadow .12s ease}
+html[data-mmr-color] .primary{background:linear-gradient(145deg,var(--brand-hover),var(--brand2));border-color:var(--brand-hover);color:#fff}
+html[data-mmr-color] .primary:enabled:hover{background:var(--brand-hover);box-shadow:0 3px 10px #00000030}
+html[data-mmr-color] :is(.secondary,.iconbtn,.ghost){background:var(--surface-raised);color:var(--ink);border-color:var(--line)}
+html[data-mmr-color] :is(.secondary,.iconbtn,.ghost):enabled:hover{background:var(--soft)}
+html[data-mmr-color] .danger{background:#472B31;color:#FFBCB3;border-color:#87505A}
+html[data-mmr-color] button:disabled{opacity:.5;box-shadow:none;cursor:default}
+html[data-mmr-color] :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html[data-mmr-color] .field :is(input,select,textarea),html[data-mmr-color] #meta-connection select,html[data-mmr-color] .setting-row input{background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:inset 0 1px 3px #00000025}
+html[data-mmr-color] .field :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 2px #80b7e620}
+html[data-mmr-color] .field label{color:var(--muted)}
+html[data-mmr-color] input::placeholder,html[data-mmr-color] textarea::placeholder{color:#91A1B5;opacity:1}
+html[data-mmr-color] :is(.crm,.crm-dialog,.analytics,#meta-connection) :is(.hint,small,.kpi-note,.empty){color:var(--muted)}
+html[data-mmr-color] :is(.hint,.kpi-note,.period-summary,.metric-definitions,.empty){color:var(--muted)}
+html[data-mmr-color] a,html[data-mmr-color] .auth-link,html[data-mmr-color] .crm-extra summary{color:var(--accent)}
+html[data-mmr-color] .table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+html[data-mmr-color] .crm th{background:#243142;color:#DDE7F2;box-shadow:none}
+html[data-mmr-color] .crm td{background:var(--panel);color:var(--ink);border-bottom-color:var(--line);box-shadow:none}
+html[data-mmr-color] .crm tr:nth-child(even) td{background:#1D2938}
+html[data-mmr-color] .crm tr:hover td{background:#28384B}
+html[data-mmr-color] .crm td.late{color:#FFBAAE}
+html[data-mmr-color] .crm-dialog,html[data-mmr-color] .modal-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:15px;box-shadow:0 18px 55px #00000066}
+html[data-mmr-color] .crm-dialog::backdrop{background:#080D16BB}
+html[data-mmr-color] .crm-dialog .modal-actions{background:var(--panel)}
+html[data-mmr-color] .crm-dialog .field label{color:var(--muted)}
+html[data-mmr-color] .crm-dialog article{border-bottom-color:var(--line)}
+html[data-mmr-color] :is(.notice,.crm-dialog .notice,.consumer-next){background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[data-mmr-color] :is(.error,.crm .error,.crm-dialog .error){background:#432A32;color:#FFBCB3;border:1px solid #87505A;border-radius:8px;padding:8px}
+html[data-mmr-color] .consumer-next strong,html[data-mmr-color] .consumer-steps li.done{color:var(--accent)}
+html[data-mmr-color] .consumer-steps li{color:var(--muted)}
+html[data-mmr-color] .consumer-steps li span{background:var(--surface-raised);color:var(--muted)}
+html[data-mmr-color] .consumer-steps li.done span{background:var(--brand);color:#fff}
+html[data-mmr-color] .metric-definitions summary{color:var(--accent)}
+html[data-mmr-color] :is(.source-row>div,.trend-bars){background:transparent}
+html[data-mmr-color] .source-row>div{background:var(--soft)}
+html[data-mmr-color] :is(.trend-week small,.chart-key){color:var(--muted)}
+html[data-mmr-color] .pie3d-name,html[data-mmr-color] .pie3d-value{color:var(--ink)}
+html[data-mmr-color] .pie3d-total{background:#132033E6;border:1px solid var(--line);padding:4px 8px;border-radius:8px}
+html[data-mmr-color] .pie3d-total b,html[data-mmr-color] .pie3d-total span{color:var(--ink)}
+html[data-mmr-color] #instagram-inbox{--chat-brand:var(--accent);--chat-soft:#293D52}
+html[data-mmr-color] #instagram-inbox :is(.inbox-chat,.inbox-next){background:var(--input);border-color:var(--line)}
+html[data-mmr-color] #instagram-inbox .inbox-message{background:var(--surface-raised);color:var(--ink);border-color:var(--line)}
+html[data-mmr-color] #instagram-inbox .inbox-message.outgoing{background:var(--chat-soft);border-left:3px solid var(--accent)}
+html[data-mmr-color] #instagram-inbox :is(.inbox-day,.inbox-person.selected){background:var(--soft);color:var(--ink)}
+html[data-mmr-color] #instagram-inbox .inbox-person.selected{box-shadow:inset 3px 0 var(--accent)}
+html[data-mmr-color] #instagram-inbox :is(.inbox-message time,.inbox-meta,.inbox-empty,.inbox-person small){color:var(--muted)}
+html[data-mmr-color] .setting-box{border-color:var(--line)}
+html[data-mmr-color] .pill{background:var(--soft);color:var(--ink)}
+html[data-mmr-color] #authScreen{background:var(--bg)!important}
+html[data-mmr-color] #authScreen>div{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important;color:var(--ink)}
+html[data-mmr-color] #authScreen :is(small,p){color:var(--muted)!important}
+/* SistemDev Melati Mas: compact operational layout, one page title. */
+
+html[data-mmr-color] .content{padding:12px 18px}
+html[data-mmr-color] .topbar{height:56px;min-height:56px;padding:0 18px}
+html[data-mmr-color] .topbar h1{font-size:19px}
+html[data-mmr-color] .sidebar{padding:14px 12px}
+html[data-mmr-color] .sidebar .brand{padding:6px 6px 14px}
+html[data-mmr-color] .nav{margin-top:12px;gap:5px}
+html[data-mmr-color] .nav button{min-height:36px;padding:8px 10px;border-radius:9px}
+html[data-mmr-color] .panel{padding:11px 12px;margin-bottom:12px}
+html[data-mmr-color] .panel-head{margin-bottom:8px;padding-bottom:6px}
+html[data-mmr-color] .filters{gap:8px;margin-bottom:8px;align-items:end}
+html[data-mmr-color] .filters .field{gap:3px}
+html[data-mmr-color] .filters .field label{font-size:11px}
+html[data-mmr-color] .filters :is(input,select){padding:6px 8px;min-height:34px}
+html[data-mmr-color] .btn{padding:7px 10px;min-height:34px;font-size:13px}
+html[data-mmr-color] .iconbtn{padding:4px 7px;min-height:26px;font-size:12px;line-height:1.2}
+html[data-mmr-color] .crm table{min-width:max-content;width:100%}
+html[data-mmr-color] .crm :is(td,th){padding:4px 7px;font-size:13px;line-height:1.25;white-space:nowrap;vertical-align:middle}
+html[data-mmr-color] .crm th{font-size:12px}
+html[data-mmr-color] .crm .table-wrap{max-height:65vh}
+html[data-mmr-color] .crm .actions{gap:4px;flex-wrap:nowrap}
+html[data-mmr-color] .crm .pager{margin-top:7px;font-size:12px}
+html[data-mmr-color] .analytics-kpis{gap:8px;margin-bottom:10px}
+html[data-mmr-color] .analytics-kpis .card{padding:9px 12px}
+html[data-mmr-color] .analytics-kpis b{margin-top:3px}
+html[data-mmr-color] .analytics-charts,html[data-mmr-color] .analytics-two{gap:10px}
+html[data-mmr-color] .crm-dialog{padding:14px;width:min(780px,calc(100% - 24px))}
+html[data-mmr-color] .crm-dialog h2{font-size:18px;margin-bottom:10px}
+html[data-mmr-color] .crm-dialog h3{font-size:14px;margin:10px 0 6px}
+html[data-mmr-color] .crm-dialog .form-grid{gap:8px 12px}
+html[data-mmr-color] .crm-dialog .field{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:6px;min-width:0}
+html[data-mmr-color] .crm-dialog .field label{line-height:1.25;font-size:12px}
+html[data-mmr-color] .crm-dialog .field :is(input,select,textarea){padding:6px 8px;min-height:34px;font-size:14px}
+html[data-mmr-color] .crm-dialog .field textarea{height:64px;resize:vertical}
+html[data-mmr-color] .crm-dialog article{padding:6px 0}
+html[data-mmr-color] .crm-dialog .modal-actions{margin-top:8px;padding:8px 0;bottom:-14px;gap:8px}
+html[data-mmr-color] .crm-dialog .notice{padding:7px;margin:6px 0;font-size:12px}
+html[data-mmr-color] .crm-extra{margin-top:8px}
+html[data-mmr-color] .consumer-steps{margin:8px 0}
+html[data-mmr-color] .consumer-next{padding:7px 9px;justify-content:flex-end}
+html[data-mmr-color] .journey-tabs{gap:5px;margin:8px 0}
+html[data-mmr-color] .section-caption{font-size:14px;color:var(--brand2);margin:0 0 8px}
+html[data-mmr-color] .period-summary{align-self:center;color:var(--muted);font-size:12px}
+html[data-mmr-color] .metric-definitions{font-size:12px;margin:4px 0 10px;color:var(--muted)}
+html[data-mmr-color] .metric-definitions summary{cursor:pointer;color:var(--brand)}
+html[data-mmr-color] .metric-definitions p{margin:6px 0;line-height:1.5}
+html[data-mmr-color] .chart-key{display:flex;gap:12px;font-size:12px;margin:7px 0 0;color:var(--muted)}
+html[data-mmr-color] .chart-key span{display:flex;gap:5px;align-items:center}
+html[data-mmr-color] .chart-key i{width:10px;height:10px;border-radius:2px}
+html[data-mmr-color] .lead-key{background:var(--accent)}
+html[data-mmr-color] .visit-key{background:#f3b73b}
+html[data-mmr-color] #instagram-inbox h2{font-size:16px;margin-bottom:6px}
+html[data-mmr-color] #instagram-inbox>.hint{display:none}
+html[data-mmr-color] #instagram-inbox .inbox-layout{gap:12px;margin-top:9px}
+html[data-mmr-color] #instagram-inbox .inbox-person{padding:8px}
+html[data-mmr-color] #instagram-inbox .inbox-next{padding:8px;margin-top:6px}
+html[data-mmr-color] #instagram-inbox .inbox-next p{margin:0 0 5px}
+html[data-mmr-color] #instagram-inbox .inbox-meta{color:var(--muted);font-size:11px}
+html[data-mmr-color] .appearance-options{gap:8px;margin:8px 0 12px}
+html[data-mmr-color] .appearance-preview{max-width:560px}
+html[data-mmr-color] .appearance-mini-content{padding:12px;gap:8px}
+@media(max-width:760px){
+ html[data-mmr-color] .content{padding:10px}
+ html[data-mmr-color] .topbar{height:auto;min-height:56px;padding:8px 10px}
+ html[data-mmr-color] .topbar h1{font-size:17px}
+ html[data-mmr-color] .sidebar .nav button{min-height:44px}
+ html[data-mmr-color] .panel{padding:10px;margin-bottom:10px}
+ html[data-mmr-color] .btn{min-height:44px}
+ html[data-mmr-color] .crm .table-wrap .iconbtn{min-height:34px}
+ html[data-mmr-color] .crm :is(td,th){padding:4px 6px;font-size:12px}
+ html[data-mmr-color] .crm-dialog .field{grid-template-columns:108px minmax(0,1fr)}
+ html[data-mmr-color] .crm-dialog .field :is(input,select,textarea){min-height:44px;font-size:16px}
+ html[data-mmr-color] .crm-dialog .form-grid{gap:7px}
+ html[data-mmr-color] .consumer-next{flex-direction:row}
+}
+@media(max-width:350px){html[data-mmr-color] .crm-dialog .field{grid-template-columns:1fr;gap:3px}}
+
+/* Compact appearance toolbar; no illustrative dashboard. */
+html[data-mmr-color] #appearance-settings{padding:9px 12px}
+#appearance-form{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+#appearance-form .appearance-label{font-size:13px;white-space:nowrap}
+#appearance-form .appearance-options{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;border:0}
+#appearance-form .appearance-option{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--input);border:1px solid var(--line);border-radius:8px;box-shadow:none;min-height:32px;cursor:pointer}
+#appearance-form .appearance-option:has(:checked){border-color:var(--accent);background:var(--soft);outline:1px solid var(--accent);outline-offset:0}
+#appearance-form .appearance-option:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+#appearance-form .appearance-option input{width:13px;height:13px;margin:0;accent-color:var(--accent)}
+#appearance-form .appearance-swatch{display:flex;width:12px;height:12px;border-radius:50%;overflow:hidden}
+#appearance-form .appearance-option strong{font-size:12px;color:var(--ink)}
+#appearance-form .appearance-actions{display:flex;gap:6px;flex-wrap:nowrap;margin-left:auto}
+#appearance-form [role="status"]{font-size:11px;color:var(--muted);margin:0}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){
+ #appearance-form .appearance-options{flex:1 1 100%}
+ #appearance-form .appearance-option{min-height:44px}
+ #appearance-form .appearance-actions{margin-left:0}
+ html[data-mmr-color] :is(.panel,.card){box-shadow:0 3px 9px #00000024}
+}
+@media(prefers-reduced-motion:reduce){html[data-mmr-color] :is(.btn,.iconbtn){transition:none}}
+
+html[data-mmr-color] :is(.section-caption,.panel-head h2){color:var(--ink)}
+html[data-mmr-color] .metric-definitions summary{color:var(--accent)}
+html[data-mmr-color] #social-account-targets small{color:var(--muted)!important}
