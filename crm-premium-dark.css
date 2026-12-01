@@ -251,3 +251,35 @@ html[data-mmr-color] .chart-key .lead-key{background:#8EB7D7}
 html[data-mmr-color] .chart-key .visit-key{background:#E2BE70}
 html[data-mmr-color] .trend-area{min-width:720px;width:100%;max-height:none}
 html[data-mmr-color] #page-crm-dashboard .pie3d-dot{box-shadow:0 0 0 1px #ffffff24}
+
+/* Settings modules inject legacy light styles after boot; theme them explicitly. */
+html[data-mmr-color] #page-settings :is(h2,h3,b){color:var(--ink)}
+html[data-mmr-color] #page-settings :is(.user-email,.user-empty,.master-empty,.master-item-main small,#managedUsersCount){color:var(--muted)}
+html[data-mmr-color] #page-settings .panel-head small{color:var(--muted)!important}
+html[data-mmr-color] #page-settings :is(.user-table-wrap,.master-item,.setting-box,.user-form){border-color:var(--line);background:var(--panel);color:var(--ink)}
+html[data-mmr-color] #page-settings :is(.user-table,.meta-history table) th{background:var(--surface-raised);color:var(--ink);border-color:var(--line)}
+html[data-mmr-color] #page-settings :is(.user-table,.meta-history table) td{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-mmr-color] #page-settings :is(.user-table,.meta-history table) tr:hover td{background:var(--soft)}
+html[data-mmr-color] #page-settings :is(.user-actions button,.master-actions button,.master-tab){background:var(--surface-raised);color:var(--ink);border:1px solid var(--line)}
+html[data-mmr-color] #page-settings :is(.user-actions button,.master-actions button,.master-tab):hover{background:var(--soft)}
+html[data-mmr-color] #page-settings .master-tab.active{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+html[data-mmr-color] #page-settings :is(.user-actions,.master-actions) .danger{background:#472B31;color:#FFBCB3;border-color:#87505A}
+html[data-mmr-color] #page-settings .user-pill.admin{background:#203E47;color:#9DDBDC}
+html[data-mmr-color] #page-settings .user-pill.marketing{background:#2E3A4D;color:#D2DDED}
+html[data-mmr-color] #page-settings .user-pill.on{background:#214334;color:#A6E5BC}
+html[data-mmr-color] #page-settings .user-pill.off{background:#472B31;color:#FFBCB3}
+html[data-mmr-color] #page-settings .user-form :is(label,small){color:var(--muted)}
+html[data-mmr-color] #page-settings .user-form :is(input,select){background:var(--input);color:var(--ink);border-color:var(--line)}
+html[data-mmr-color] :is(#managedUserModal,#masterDataModal){background:#080D16BB}
+html[data-mmr-color] :is(#managedUserModal .user-modal-box,#masterDataModal .master-box){background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 50px #00000066}
+html[data-mmr-color] :is(#managedUserModal,#masterDataModal) label{display:block;color:var(--muted);margin-bottom:4px}
+html[data-mmr-color] :is(#managedUserModal,#masterDataModal) :is(input,select){width:100%;min-width:0;background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+html[data-mmr-color] :is(#managedUserModal .um-cancel,#masterDataModal .master-cancel){background:var(--surface-raised);color:var(--ink);border:1px solid var(--line)}
+html[data-mmr-color] :is(#managedUserModal .um-save,#masterDataModal .master-save){background:linear-gradient(145deg,var(--brand-hover),var(--brand2));color:#fff;border:1px solid var(--brand-hover)}
+html[data-mmr-color] #page-settings :is(.user-table th,.user-table td){padding:5px 8px;white-space:nowrap}
+html[data-mmr-color] #page-settings .user-actions{flex-wrap:nowrap}
+html[data-mmr-color] #page-settings .master-tabs{margin-bottom:9px}
+html[data-mmr-color] #page-settings .master-item{padding:7px 9px}
+html[data-mmr-color] #page-settings .user-toolbar{margin-bottom:8px}
+html[data-mmr-color] :is(#managedUserModal,#masterDataModal) :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:760px){html[data-mmr-color] #page-settings :is(.user-actions button,.master-actions button,.master-tab){min-height:38px}html[data-mmr-color] :is(#managedUserModal,#masterDataModal) :is(input,select){min-height:44px;font-size:16px}}

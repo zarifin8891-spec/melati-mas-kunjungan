@@ -34,7 +34,9 @@
     const panel=document.createElement('div'); panel.id='masterDataPanel'; panel.className='panel master-panel';
     panel.innerHTML=`<div class="panel-head"><div><h2 style="margin:0;font-size:15px">Master Data</h2><small style="color:#667085">Daftar pilihan yang digunakan pada form kunjungan</small></div><button class="btn primary" id="addMasterBtn">+ Tambah Master Data</button></div><div class="master-tabs" id="masterTabs"></div><div class="master-list" id="masterList"></div>`;
     const users=document.getElementById('managedUsersPanel');
-    if(users && users.parentNode===settings) users.insertAdjacentElement('afterend',panel); else settings.insertBefore(panel,settings.firstElementChild);
+    const appearance=document.getElementById('appearance-settings');
+    const anchor=appearance?.parentNode===settings?appearance:users;
+    if(anchor?.parentNode===settings)anchor.insertAdjacentElement('afterend',panel);else settings.insertBefore(panel,settings.firstElementChild);
 
     const modal=document.createElement('div'); modal.id='masterDataModal'; modal.className='master-modal';
     modal.innerHTML=`<div class="master-box"><h3 id="masterModalTitle">Tambah Master Data</h3><form id="masterForm" class="master-grid"><div><label>KATEGORI</label><select id="masterCategory"></select></div><div><label>NILAI</label><input id="masterValue" required maxlength="120"></div><div><label>URUTAN</label><input id="masterSort" type="number" min="0" value="0"></div><div><label>STATUS</label><select id="masterActive"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div><div class="master-modal-actions"><button type="button" class="master-cancel" id="masterCancel">Batal</button><button type="submit" class="master-save">Simpan</button></div></form></div>`;

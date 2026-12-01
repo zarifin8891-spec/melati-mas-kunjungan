@@ -46,7 +46,9 @@
    try{localStorage.setItem(KEY,active);saved=active;refresh('Warna berhasil disimpan di browser ini.');}
    catch{refresh('Browser tidak mengizinkan penyimpanan. Warna hanya berlaku sementara pada halaman ini.');}
   };
-  settings.prepend(panel);refresh();
+  const users=document.getElementById('managedUsersPanel');
+  if(users?.parentNode===settings)users.insertAdjacentElement('afterend',panel);else settings.prepend(panel);
+  refresh();
   document.addEventListener('mmr:navigate',event=>{if(event.detail!=='settings'&&active!==saved){apply(saved);refresh();}});
   window.addEventListener('storage',event=>{if(event.key===KEY){saved=valid(event.newValue)?event.newValue:'navy';apply(saved);refresh();}});
  }

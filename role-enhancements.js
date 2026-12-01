@@ -70,7 +70,7 @@
   }
 
   function userRow(u) {
-    return '<tr><td><b>' + esc(u.full_name || '(Tanpa nama)') + '</b><br><span style="color:#667085">' + esc(u.email || '-') + '</span></td><td><span class="user-pill ' + esc(u.role) + '">' + roleLabel(u.role) + '</span></td><td><span class="user-pill ' + (u.active ? 'on' : 'off') + '">' + (u.active ? 'Aktif' : 'Nonaktif') + '</span></td><td><div class="user-actions"><button onclick="window.__editManagedUser(\'' + u.id + '\')">Edit</button><button onclick="window.__resetManagedUser(\'' + u.id + '\')">Reset Password</button><button onclick="window.__toggleManagedUser(\'' + u.id + '\',' + (!u.active) + ')">' + (u.active ? 'Nonaktifkan' : 'Aktifkan') + '</button><button class="danger" onclick="window.__deleteManagedUser(\'' + u.id + '\')">Hapus</button></div></td></tr>';
+    return '<tr><td><b>' + esc(u.full_name || '(Tanpa nama)') + '</b><br><span class="user-email">' + esc(u.email || '-') + '</span></td><td><span class="user-pill ' + esc(u.role) + '">' + roleLabel(u.role) + '</span></td><td><span class="user-pill ' + (u.active ? 'on' : 'off') + '">' + (u.active ? 'Aktif' : 'Nonaktif') + '</span></td><td><div class="user-actions"><button onclick="window.__editManagedUser(\'' + u.id + '\')">Edit</button><button onclick="window.__resetManagedUser(\'' + u.id + '\')">Reset Password</button><button onclick="window.__toggleManagedUser(\'' + u.id + '\',' + (!u.active) + ')">' + (u.active ? 'Nonaktifkan' : 'Aktifkan') + '</button><button class="danger" onclick="window.__deleteManagedUser(\'' + u.id + '\')">Hapus</button></div></td></tr>';
   }
 
   async function renderUsers() {
@@ -167,6 +167,8 @@
     panel.className = 'panel user-panel';
     panel.innerHTML = '<div class="user-toolbar"><div><h2 style="margin:0;font-size:15px">Pengguna Aplikasi</h2><small id="managedUsersCount" style="color:#667085">Memuat...</small></div><button class="btn primary" id="addManagedUserBtn">+ Tambah Pengguna</button></div><div class="user-table-wrap"><table class="user-table"><thead><tr><th>Pengguna</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="managedUsersBody"></tbody></table></div>';
     settingsPage.insertBefore(panel, settingsPage.firstElementChild);
+    const appearance=document.getElementById('appearance-settings');
+    if(appearance?.parentNode===settingsPage)panel.insertAdjacentElement('afterend',appearance);
 
     const modal = document.createElement('div');
     modal.id = 'managedUserModal';
