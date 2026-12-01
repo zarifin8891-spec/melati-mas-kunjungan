@@ -6,7 +6,7 @@
  const filterStages=['Lead baru','Dihubungi','Jadwal survei','Sudah survei','Booking','Booking (riwayat)','Akad','Batal'];
  const effective=r=>r.pipeline_status||r.status;
  const sources=['Instagram','TikTok','Threads','Facebook','YouTube','Iklan Meta','Iklan TikTok','WhatsApp Langsung','Referral','Pameran','Walk-in'];
- const phone=v=>{let p=String(v).replace(/\D/g,'');return p.startsWith('0')?'62'+p.slice(1):p;};
+ const phone=v=>window.mmrPhone?window.mmrPhone.normalize(v):String(v??'').replace(/\D/g,'').replace(/^0/,'62');
  const code=r=>'L-'+String(r.lead_no).padStart(4,'0');
  const date=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
  const options=(a,value='')=>[...new Set([...a,...(value?[value]:[])])].map(v=>`<option value="${E(v)}" ${v===value?'selected':''}>${E(v)}</option>`).join('');
@@ -62,7 +62,7 @@
      if(prior.data.length){$('crm-dialog').close();await window.mmrJourney?.open(prior.data[0].id);return;}
      p.catatan=r._socialOrigin.block+(p.catatan?'\n\nCatatan sales: '+p.catatan:'');
     }
-    if(!editing){const dupe=await sb.from('mmr_v2_leads').select('id').eq('telepon_normalized',phone(p.telepon)).limit(1);if(dupe.error)throw dupe.error;if(dupe.data.length&&!confirm('Nomor WhatsApp ini sudah terdaftar. Tetap buat lead terpisah?'))return;}
+    if(!editing){const numbers=window.mmrPhone?.candidates(p.telepon)||[phone(p.telepon)];const dupe=await sb.from('mmr_v2_leads').select('id').or(numbers.map(n=>'telepon_normalized.eq.'+n).join(',')).limit(1);if(dupe.error)throw dupe.error;if(dupe.data.length&&!confirm('Nomor WhatsApp ini sudah terdaftar. Tetap buat lead terpisah?'))return;}
     if(!editing&&r.instagram_account_id&&r.instagram_sender_id){p.instagram_account_id=r.instagram_account_id;p.instagram_sender_id=r.instagram_sender_id;}
     const q=editing?sb.from('mmr_v2_leads').update(p).eq('id',r.id).eq('updated_at',r.updated_at):sb.from('mmr_v2_leads').insert({...p,id:newId,created_by:userId});
     const result=await q.select('id');if(result.error){if(result.error.code==='23505'&&r.instagram_sender_id)throw Error('Pengirim Instagram ini sudah menjadi lead. Muat ulang daftar leads.');throw result.error;}if(!result.data.length)throw Error('Data telah berubah atau akses ditolak. Tutup form lalu muat ulang sebelum mengedit.');

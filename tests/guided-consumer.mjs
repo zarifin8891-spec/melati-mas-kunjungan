@@ -100,10 +100,11 @@ async function checkLead(source){
  const {nodes,document,Element}=mockDom();
  const dialog=new Element('dialog');nodes.set('crm-dialog',dialog);
  for(const id of ['crm-error','crm-body','crm-search','crm-stage','crm-due','crm-count','crm-prev','crm-next']){const e=new Element();e.value='';nodes.set(id,e);}
- let opened=null,saved=null;
+ let opened=null,saved=null,lookup='';
  const window={mmrJourney:{open:async id=>{opened=id;}}};
+ new Function('window',fs.readFileSync('crm-phone.js','utf8'))(window);
  const sb={auth:{getUser:async()=>({data:{user:{id:'admin1'}}})},from:table=>{
-  const q={body:null,select(){return q;},eq(){return q;},limit(){return q;},order(){return q;},range(){return q;},insert(body){saved=body;q.body=body;return q;},
+  const q={body:null,select(){return q;},eq(){return q;},or(value){lookup=value;return q;},limit(){return q;},order(){return q;},range(){return q;},insert(body){saved=body;q.body=body;return q;},
    then(resolve){resolve({data:q.body?[{id:q.body.id}]:[],count:0});}};return q;
  }};
  const CustomEvent=class {constructor(type){this.type=type;}};
@@ -118,6 +119,7 @@ async function checkLead(source){
  await form.onsubmit({preventDefault(){}});
  assert(saved?.instagram_sender_id==='s1'&&saved?.instagram_account_id==='a1','Instagram identity saved');
  assert(saved?.telepon==='081234567890','WA preserved');
+ assert(lookup.includes('6281234567890')&&lookup.includes('81234567890'),'Check historical WhatsApp duplicate formats');
  assert(saved?.created_by==='admin1','Auth owner preserved');
  assert(opened==='lead-new','Save opens same consumer process');
  assert(!dialog.open,'Lead modal closes after save');

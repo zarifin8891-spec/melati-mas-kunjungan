@@ -300,6 +300,7 @@ html[data-mmr-color] #settingGrid .pill{max-width:100%;white-space:normal;overfl
 #social-comments .social-post-caption a{white-space:nowrap;color:var(--accent)}
 #social-comments .social-comment-text{display:block;text-align:left;max-width:48ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;box-shadow:none;padding:4px 0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px}
 #social-comments td{white-space:nowrap}
+#social-comments>h2{font-size:16px;margin:0 0 8px}
 #social-comments .field:has(#social-post){flex:1;min-width:180px;max-width:480px}
 #social-comments .pager{justify-content:flex-end;gap:8px}
 #social-comment-dialog .social-full-text{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -316,6 +317,7 @@ html[data-mmr-color] .top-left{min-width:0}
 html[data-mmr-color] #userInfo{overflow-wrap:anywhere;line-height:1.35}
 html[data-mmr-color] .mobile-menu-btn{background:var(--soft);color:var(--ink);flex-shrink:0}
 html[data-mmr-color] .table-wrap{overscroll-behavior-x:contain}
+@media(min-width:761px) and (max-width:1000px){#instagram-inbox .inbox-layout{grid-template-columns:minmax(170px,.8fr) minmax(0,1.2fr)}}
 @media(max-width:760px){
  body.menu-open{overflow:hidden}
  .sidebar-close{display:block;margin:0 0 8px auto}

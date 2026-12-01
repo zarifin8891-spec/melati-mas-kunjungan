@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+const phoneWindow={};vm.runInNewContext(fs.readFileSync('crm-phone.js','utf8'),{window:phoneWindow});
+test('WhatsApp links support Indonesian historical formats without altering international numbers',()=>{
+ const {normalize}=phoneWindow.mmrPhone;
+ for(const input of ['081234567890','81234567890','6281234567890','+62 812-3456-7890'])assert.equal(normalize(input),'6281234567890');
+ assert.equal(normalize('+852 12345678'),'85212345678');assert.equal(normalize('447700900123'),'447700900123');assert.equal(normalize('Belum diisi'),'');assert.equal(normalize(null),'');
+});
+test('duplicate lookup includes both imported national and international Indonesian forms',()=>{
+ const {candidates}=phoneWindow.mmrPhone;
+ assert.deepEqual(Array.from(candidates('081234567890')),['6281234567890','81234567890']);
+ assert.deepEqual(Array.from(candidates('+447700900123')),['447700900123']);
+ assert.deepEqual(Array.from(candidates('')),[]);
+});
+
 function serviceWorker(){
  const events={},cached=[];
  vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{URL,Response,self:{location:{origin:'https://crm.test'},registration:{scope:'https://crm.test/'},addEventListener:(name,fn)=>events[name]=fn},fetch:async()=>new Response('shell'),caches:{open:async()=>({put:(request)=>cached.push(request.url)})}});
