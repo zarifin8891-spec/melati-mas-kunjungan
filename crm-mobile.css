@@ -78,6 +78,7 @@
  html[data-mmr-color] :is(.table-wrap,.user-table-wrap){width:100%;max-width:100%;max-height:62dvh;overflow:auto;border-radius:10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  html[data-mmr-color] .crm .table-wrap .iconbtn{min-height:44px;font-size:12px;padding:9px 12px}
  .mobile-table-hint{display:block;text-align:right;font-size:10px;letter-spacing:.1px;color:var(--muted);padding:0 2px 8px}
+ .mobile-table-hint:has(+.table-wrap .empty){display:none}
  html[data-mmr-color] .crm .pager{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
  html[data-mmr-color] .crm .pager>.actions{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0;gap:8px}
  html[data-mmr-color] .crm .pager span{font-size:11px;color:var(--muted)}
@@ -132,6 +133,7 @@
  html[data-mmr-color] #instagram-inbox.inbox-open .inbox-chat{max-height:calc(100dvh - 360px)}
  html[data-mmr-color] #social-comments .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
  html[data-mmr-color] #social-comments .filters .field{width:100%;min-width:0;max-width:100%}
+ html[data-mmr-color] #social-comments>p[role="status"]{font-size:12px;line-height:1.6;color:var(--muted)}
  html[data-mmr-color] #page-settings #settingGrid{grid-template-columns:minmax(0,1fr);gap:10px}
  html[data-mmr-color] #page-settings .setting-box{padding:12px}
  html[data-mmr-color] #page-settings .setting-box h3{font-size:14px}

@@ -34,6 +34,12 @@
    identity.textContent=document.getElementById('userInfo')?.textContent||'';
   }
   new MutationObserver(sync).observe(sidebar,{attributes:true,subtree:true,attributeFilter:['class','style','hidden']});
+  const toggleMenu=window.toggleMobileMenu;
+  window.toggleMobileMenu=function(force){
+   const wasOpen=sidebar.classList.contains('open');toggleMenu(force);sync();
+   // The old top menu is hidden on HP; return keyboard focus to its new trigger.
+   if(media.matches&&wasOpen&&!sidebar.classList.contains('open'))more.focus();
+  };
   const userInfo=document.getElementById('userInfo');if(userInfo)new MutationObserver(sync).observe(userInfo,{childList:true,subtree:true});
   document.addEventListener('mmr:navigate',sync);sync();
 

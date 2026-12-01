@@ -26,3 +26,6 @@ Pada Authentication / Sign In–Providers / User Signups, matikan **Allow new us
 Status: menunggu persetujuan karena cakupan project bersama; tidak ada konfigurasi Auth atau skema server yang diubah pada audit ini.
 
 Referensi: https://supabase.com/docs/guides/auth/general-configuration
+
+
+Keputusan terbaru pemilik: pertahankan pendaftaran publik dan default Marketing. Usulan ini tidak diterapkan; risiko akses CRM bersama diterima setelah penjelasan. Akun lama dan role Administrator dipertahankan.

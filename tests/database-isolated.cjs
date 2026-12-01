@@ -77,7 +77,7 @@ test('isolated database: pipeline mutations and role boundaries',async t=>{
   await db.query("select set_config('request.jwt.claim.sub',$1,true)",[signupId]);await db.exec('set local role authenticated');
   const visible=(await db.query('select id from mmr_v2_leads')).rows.length;
   assert.equal(visible,2);
-  t.diagnostic('OPEN AUDIT FINDING: legacy automatic active Marketing profile can read CRM after public signup; project signup restriction awaits approval. No live signup was performed.');
+  t.diagnostic('OPEN AUDIT FINDING: legacy automatic active Marketing profile can read CRM after public signup; public signup retained by owner decision after disclosure. No live signup was performed.');
  }finally{await db.exec('rollback');}
 
 });
