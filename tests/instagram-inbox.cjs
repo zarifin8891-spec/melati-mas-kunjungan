@@ -22,10 +22,11 @@ const assert=require('node:assert/strict');
   window.sb={auth:{getSession:async()=>({data:{session:{access_token:'test'}}}),getUser:async()=>({data:{user:{id:'test'}}}),onAuthStateChange:()=>{}},
    from:()=>{const q={op:'read',filters:[],select(){return this;},eq(k,v){this.filters.push([k,v]);return this;},limit(){return this;},order(){return this;},range(){return this;},insert(v){this.op='insert';window.savedLead=v;return this;},then(resolve){resolve({data:this.op==='insert'?[{id:'new'}]:[],count:0});}};return q;}};
  });
+ await p.addStyleTag({path:'crm-v2.css'});
  await p.addScriptTag({path:'crm-v2.js'});await p.addScriptTag({path:'crm-inbox.js'});
  await p.getByRole('button',{name:'Muat Inbox',exact:true}).click();
- await p.getByRole('button',{name:'Buka pesan',exact:true}).click();
- await p.getByRole('button',{name:'Jadikan Lead',exact:true}).click();
+ await p.getByRole('button',{name:'Buka percakapan',exact:true}).click();
+ await p.getByRole('button',{name:'Simpan sebagai Lead',exact:true}).click();
  await p.locator('#crm-telepon').fill('081234567890');
  await p.locator('#crm-lead-form button[type=submit]').click();
  await p.waitForFunction(()=>document.querySelector('#crm-dialog').open===false);
