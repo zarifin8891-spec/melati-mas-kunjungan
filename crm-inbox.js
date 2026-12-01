@@ -57,15 +57,27 @@
   if(seq!==generation)return;
   selected={...person,...result};
   text('h3',person.username?'@'+person.username:'Pengirim '+person.sender_id,detail);
-  text('p','Maksimal 20 pesan terbaru yang tersedia melalui Meta. Waktu ditampilkan dalam WIB.',detail).className='hint';
+  text('p','20 pesan terbaru yang tersedia • Dibaca dari atas ke bawah • Waktu WIB.',detail).className='hint';
   action('Jadikan Lead',convert,detail);
-  for(const message of [...result.messages].reverse()){
-   const article=document.createElement('article');article.style.cssText='padding:10px 0;border-bottom:1px solid #e6eaf0';
-   text('small',(message.outgoing?'Melati Mas':'Konsumen')+' • '+time(message.created_at),article);
-   const content=text('p',message.text||'Pesan tanpa teks atau jenis konten belum didukung.',article);content.style.whiteSpace='pre-wrap';
-   detail.appendChild(article);
+  const messages=[...result.messages].map((message,index)=>({...message,index,stamp:Date.parse(message.created_at)}));
+  // Meta returns newest first. Sort explicit timestamps, retaining provider order for ties.
+  messages.reverse().sort((a,b)=>Number.isFinite(a.stamp)&&Number.isFinite(b.stamp)?a.stamp-b.stamp:0);
+  const chat=document.createElement('div');chat.className='inbox-chat';chat.setAttribute('aria-label','Pesan percakapan');
+  let previousDay=null;
+  for(const message of messages){
+   const valid=Number.isFinite(message.stamp);
+   const day=valid?new Date(message.stamp).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}):'Tanggal tidak tersedia';
+   if(day!==previousDay){text('div',day,chat).className='inbox-day';previousDay=day;}
+   const article=document.createElement('article');article.className='inbox-message'+(message.outgoing?' outgoing':' incoming');
+   text('strong',message.outgoing?'Melati Mas':(person.username?'@'+person.username:'Konsumen'),article).className='inbox-sender';
+   const content=text('p',message.text||'Lampiran atau pesan tanpa teks belum dapat ditampilkan.',article);content.className='inbox-message-text';
+   const stamp=text('time',valid?new Date(message.stamp).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hour12:false})+' WIB':'Waktu tidak tersedia',article);
+   if(valid)stamp.dateTime=new Date(message.stamp).toISOString();
+   chat.appendChild(article);
   }
-  if(!result.messages.length)text('p','Tidak ada detail pesan yang dapat dibaca.',detail);
+  detail.appendChild(chat);
+  if(!result.messages.length)text('p','Tidak ada detail pesan yang dapat dibaca.',chat);
+  if(result.messages.length)chat.scrollTop=chat.scrollHeight;
   status.textContent='Percakapan berhasil dimuat.';
  }
  async function load(append=false){
@@ -91,12 +103,26 @@
  }
  function init(){
   const social=document.getElementById('page-social');if(!social)return;
+  const style=document.createElement('style');style.textContent=`
+   #instagram-inbox{--chat-brand:#1F4E79;--chat-soft:#eaf2fa}
+   #instagram-inbox .inbox-detail{min-width:0;margin-top:16px;border-top:1px solid var(--line,#e6eaf0);padding-top:12px}
+   #instagram-inbox .inbox-detail h3{margin:0 0 6px}
+   #instagram-inbox .inbox-chat{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;background:var(--bg,#f4f7fb);border:1px solid var(--line,#e6eaf0);border-radius:12px;max-height:65vh;overflow-y:auto;overflow-x:hidden}
+   #instagram-inbox .inbox-day{align-self:center;font-size:12px;color:var(--muted,#667085);background:var(--panel,#fff);padding:4px 10px;border-radius:20px;margin:4px 0}
+   #instagram-inbox .inbox-message{width:fit-content;max-width:78%;padding:8px 12px;border:1px solid var(--line,#e6eaf0);border-radius:12px;background:var(--panel,#fff);color:var(--ink,#172033);box-shadow:0 2px 5px rgba(31,78,121,.04)}
+   #instagram-inbox .inbox-message.incoming{align-self:flex-start;border-bottom-left-radius:3px}
+   #instagram-inbox .inbox-message.outgoing{align-self:flex-end;background:var(--chat-soft);border-color:#cbdced;border-bottom-right-radius:3px}
+   #instagram-inbox .inbox-sender{display:block;color:var(--chat-brand);font-size:12px}
+   #instagram-inbox .inbox-message-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-size:14px;line-height:1.45}
+   #instagram-inbox .inbox-message time{display:block;text-align:right;font-size:11px;color:#526478;margin-top:4px}
+   @media(max-width:600px){#instagram-inbox .inbox-chat{padding:8px}#instagram-inbox .inbox-message{max-width:90%}#instagram-inbox .btn{min-height:44px}}
+  `;document.head.appendChild(style);
   host=document.createElement('div');host.className='panel';host.id='instagram-inbox';
   text('h2','Inbox Instagram',host);
   text('p','@melatimasresidence • Akses administrator',host).className='hint';
   status=text('p','Klik Muat Inbox untuk membaca percakapan yang diizinkan Meta.',host);status.setAttribute('role','status');
   action('Muat Inbox',()=>load(),host);
-  list=document.createElement('div');detail=document.createElement('div');host.append(list,detail);social.appendChild(host);
+  list=document.createElement('div');detail=document.createElement('div');detail.className='inbox-detail';host.append(list,detail);social.appendChild(host);
   const visibility=()=>{host.hidden=document.body.dataset.userRole!=='admin';};
   visibility();
   document.addEventListener('mmr:navigate',visibility);
