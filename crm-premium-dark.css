@@ -283,3 +283,12 @@ html[data-mmr-color] #page-settings .master-item{padding:7px 9px}
 html[data-mmr-color] #page-settings .user-toolbar{margin-bottom:8px}
 html[data-mmr-color] :is(#managedUserModal,#masterDataModal) :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){html[data-mmr-color] #page-settings :is(.user-actions button,.master-actions button,.master-tab){min-height:38px}html[data-mmr-color] :is(#managedUserModal,#masterDataModal) :is(input,select){min-height:44px;font-size:16px}}
+
+/* Five compact master categories across desktop. */
+html[data-mmr-color] #settingGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
+html[data-mmr-color] #settingGrid .setting-box{min-width:0;padding:10px;border-radius:10px}
+html[data-mmr-color] #settingGrid .setting-box h3{margin:0 0 7px;font-size:13px}
+html[data-mmr-color] #settingGrid .pill{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3;margin:2px 2px 2px 0;padding:4px 7px;font-size:12px}
+@media(max-width:1100px){html[data-mmr-color] #settingGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){html[data-mmr-color] #settingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:420px){html[data-mmr-color] #settingGrid{grid-template-columns:minmax(0,1fr)}}
