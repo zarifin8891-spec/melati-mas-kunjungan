@@ -40,12 +40,14 @@
  function edit(id,preset={}){
   const r=rows.find(x=>x.id===id)||preset,editing=!!r.id;
   const src=[...sources,...(typeof values==='function'?values('sumber'):[])];
-  const fromInstagram=!editing&&!!r.instagram_sender_id;
+  const fromComment=!editing&&!!r._socialOrigin;
+  const fromInstagram=!editing&&(!!r.instagram_sender_id||fromComment);
   const basic=field('Nama konsumen','nama',r.nama,'text',true)+field('Nomor WhatsApp','telepon',r.telepon,'tel',true)+field('Sales penanggung jawab','sales',r.sales||document.body.dataset.userName||'','text',true)+field('Follow-up berikut','next_followup',r.needs_followup_schedule?'':(r.next_followup||today()),'date',true);
   const extra=field('Tanggal masuk','tanggal_masuk',r.tanggal_masuk||today(),'date',true)+select('Sumber','sumber',src,r.sumber||'Walk-in')+field('Konten / kampanye','kampanye',r.kampanye)+field('Tipe unit diminati','tipe_unit',r.tipe_unit)+field('Budget','budget',r.budget||0,'number')+select('Status','status',stages,r.status||'Lead baru')+'<div class="field full"><label for="crm-catatan">Catatan</label><textarea id="crm-catatan" name="catatan" rows="3">'+E(r.catatan)+'</textarea></div>';
-  const title=editing?'Edit '+E(code(r)):fromInstagram?'Simpan Pengirim sebagai Lead':'Lead Baru';
+  const title=editing?'Edit '+E(code(r)):fromComment?'Simpan Komentar sebagai Lead':fromInstagram?'Simpan Pengirim sebagai Lead':'Lead Baru';
+  const originInfo=fromComment?'<details class="crm-extra"><summary>Asal komentar & posting</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+E(r._socialOrigin.block)+'</pre></details>':'';
   const explanation=fromInstagram?'Lengkapi WhatsApp, sales, dan jadwal follow-up.':'';
-  openDialog('<h2>'+title+'</h2>'+(explanation?'<p class="notice">'+explanation+'</p>':'')+'<form id="crm-lead-form"><div class="form-grid">'+basic+'</div>'+(fromInstagram?'<details class="crm-extra"><summary>Detail tambahan & catatan pesan</summary><div class="form-grid">'+extra+'</div></details>':'<div class="form-grid crm-extra">'+extra+'</div>')+'<p id="crm-form-error" class="error" role="alert" hidden></p><div class="modal-actions"><button type="button" class="btn secondary" data-close>Batal</button><button type="submit" class="btn primary">'+(fromInstagram?'Simpan & Lanjutkan':'Simpan')+'</button></div></form>');
+  openDialog('<h2>'+title+'</h2>'+(explanation?'<p class="notice">'+explanation+'</p>':'')+originInfo+'<form id="crm-lead-form"><div class="form-grid">'+basic+'</div>'+(fromInstagram?'<details class="crm-extra"><summary>Detail tambahan & catatan pesan</summary><div class="form-grid">'+extra+'</div></details>':'<div class="form-grid crm-extra">'+extra+'</div>')+'<p id="crm-form-error" class="error" role="alert" hidden></p><div class="modal-actions"><button type="button" class="btn secondary" data-close>Batal</button><button type="submit" class="btn primary">'+(fromInstagram?'Simpan & Lanjutkan':'Simpan')+'</button></div></form>');
   const f=$('crm-lead-form'),newId=r.id||crypto.randomUUID();
   if(editing&&['Booking','Akad'].includes(effective(r)))f.elements.status.innerHTML=options([r.status],r.status);
   const sync=()=>{f.elements.next_followup.required=f.elements.status.value!=='Batal';};f.elements.status.onchange=sync;sync();
@@ -54,6 +56,12 @@
    try{
     await session();const p=Object.fromEntries(new FormData(f));for(const k of Object.keys(p))p[k]=p[k].trim();
     if(!(editing&&r.legacy_id&&!phone(p.telepon))&&(phone(p.telepon).length<8||phone(p.telepon).length>18))throw Error('Periksa nomor WhatsApp.');p.budget=Number(p.budget);p.next_followup=p.next_followup||null;
+    if(fromComment){
+     const prior=await sb.from('mmr_v2_leads').select('id').like('catatan','%'+r._socialOrigin.marker+'%').limit(1);
+     if(prior.error)throw prior.error;
+     if(prior.data.length){$('crm-dialog').close();await window.mmrJourney?.open(prior.data[0].id);return;}
+     p.catatan=r._socialOrigin.block+(p.catatan?'\n\nCatatan sales: '+p.catatan:'');
+    }
     if(!editing){const dupe=await sb.from('mmr_v2_leads').select('id').eq('telepon_normalized',phone(p.telepon)).limit(1);if(dupe.error)throw dupe.error;if(dupe.data.length&&!confirm('Nomor WhatsApp ini sudah terdaftar. Tetap buat lead terpisah?'))return;}
     if(!editing&&r.instagram_account_id&&r.instagram_sender_id){p.instagram_account_id=r.instagram_account_id;p.instagram_sender_id=r.instagram_sender_id;}
     const q=editing?sb.from('mmr_v2_leads').update(p).eq('id',r.id).eq('updated_at',r.updated_at):sb.from('mmr_v2_leads').insert({...p,id:newId,created_by:userId});
@@ -82,6 +90,7 @@
  }
  function init(){
   window.mmrCRM={follow:id=>follow(id,true)};
+  document.addEventListener('mmr:comment-lead',event=>{if(document.body.dataset.userRole!=='admin'||busy||$('crm-dialog').open)return;edit(null,event.detail);});
   document.addEventListener('mmr:instagram-lead',event=>{if(document.body.dataset.userRole!=='admin')return;edit(null,event.detail);});
   document.querySelector('.nav').insertAdjacentHTML('beforeend','<button data-page="leads">Leads & Follow-up</button>');
   document.querySelector('.content').insertAdjacentHTML('beforeend',`<section class="page crm" id="page-leads"><div class="panel"><div class="filters list-filters"><div class="field"><label for="crm-search">CARI NAMA / WA / SALES</label><input id="crm-search" placeholder="Ketik pencarian..."></div><div class="field"><label for="crm-stage">STATUS</label><select id="crm-stage"><option value="">Semua status</option>${options(filterStages)}</select></div><div class="field"><label for="crm-due">FOLLOW-UP</label><select id="crm-due"><option value="">Semua jadwal</option><option value="late">Terlambat</option><option value="today">Hari ini</option><option value="pending">Perlu dijadwalkan</option></select></div><button id="crm-reload" class="btn secondary">Muat Ulang</button><button id="crm-add" class="btn primary toolbar-create">+ Lead Baru</button></div><div id="crm-error" class="error" role="alert" hidden></div><div class="table-wrap"><table><thead><tr>${['ID','Tanggal Masuk','Nama','WhatsApp','Sumber','Kampanye','Tipe Unit','Budget','Status','Status Lama','Sales','Follow-up','Aksi'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id="crm-body"></tbody></table></div><div class="pager"><span id="crm-count"></span><div class="actions"><button id="crm-prev" class="btn secondary">Sebelumnya</button><button id="crm-next" class="btn secondary">Berikutnya</button></div></div></div></section>`);

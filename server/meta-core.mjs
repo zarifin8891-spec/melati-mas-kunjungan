@@ -1,6 +1,7 @@
 import { randomUUID, randomBytes, createHash, createHmac, createCipheriv, createDecipheriv } from 'node:crypto';
 import configuration from '../config/meta-integration.json' with { type: 'json' };
 import { readWeeklyInsights } from './meta-insights.mjs';
+import { readSocial, tiktokConfiguration } from './social-comments.mjs';
 const SCOPE='development', COOKIE='__Host-mmr-meta-state';
 const REQUIRED=['instagram_basic','instagram_manage_insights','pages_show_list','pages_read_engagement','read_insights'];
 export class SafeError extends Error { constructor(code,status=400,providerCode,providerSubcode){super(code);this.status=status;if(Number.isSafeInteger(providerCode))this.providerCode=providerCode;if(Number.isSafeInteger(providerSubcode))this.providerSubcode=providerSubcode;} }
@@ -25,7 +26,7 @@ export function createHandler({env=process.env,fetcher=fetch,clock=()=>Date.now(
   if(!r.ok||data?.error){if(data?.error?.code===190)throw new SafeError('meta_reconnect_required',409);const failure=new SafeError(code,502,code==='meta_request_failed'?data?.error?.code:undefined,code==='meta_request_failed'?data?.error?.error_subcode:undefined);
    if(code==='meta_request_failed'){
     const message=typeof data?.error?.message==='string'?data.error.message:'';
-    failure.permissions=['business_management','instagram_manage_messages','pages_manage_metadata','pages_messaging',...REQUIRED].filter(permission=>(message.match(/[a-z_]+/g)||[]).includes(permission));
+    failure.permissions=['instagram_manage_comments','business_management','instagram_manage_messages','pages_manage_metadata','pages_messaging',...REQUIRED].filter(permission=>(message.match(/[a-z_]+/g)||[]).includes(permission));
    }
    throw failure;}return data;
  }
@@ -66,7 +67,7 @@ export function createHandler({env=process.env,fetcher=fetch,clock=()=>Date.now(
   let action,c,row;
   try{
    const u=new URL(req.url,'https://internal.invalid');action=u.searchParams.get('action')||'status';
-   if(!['status','start','callback','assets','select','disconnect','verify','weekly_insights','inbox','inbox_messages'].includes(action))throw new SafeError('not_found',404);
+   if(!['status','start','callback','assets','select','disconnect','verify','weekly_insights','inbox','inbox_messages','social_status','social_posts','social_comments'].includes(action))throw new SafeError('not_found',404);
    const expected=['start','select','disconnect','verify','weekly_insights'].includes(action)?'POST':'GET';if(req.method!==expected)throw new SafeError('method_not_allowed',405);
    c=settings(env);
    // Without server credentials, return no account data and never enable controls.
@@ -111,6 +112,38 @@ export function createHandler({env=process.env,fetcher=fetch,clock=()=>Date.now(
    if(action==='disconnect'){
     if(row)await patch(c,row,{credential:null,revision:randomUUID(),status:'not_connected',permissions:[],expires_at:null,page_id:null,page_name:null,instagram_id:null,instagram_username:null,connected_by:null});
     return send(200,{status:'not_connected'});
+   }
+   if(['social_status','social_posts','social_comments'].includes(action)){
+    const platform=u.searchParams.get('platform')||'Instagram';
+    if(!['Instagram','TikTok'].includes(platform))throw new SafeError('social_platform_invalid',400);
+    let context,readGraph,readTikTok;
+    if(platform==='TikTok'){
+     const state=tiktokConfiguration(env,clock());
+     if(action==='social_status')return send(200,{platform,status:state.ready?'configured_unverified':state.expired?'reconnect_required':'not_configured'});
+     if(!state.ready)throw new SafeError(state.expired?'tiktok_reconnect_required':'tiktok_not_configured',409);
+     readTikTok=async(path,params)=>{
+      const url=new URL('https://business-api.tiktok.com/open_api/v1.3/'+path);
+      for(const [k,v]of Object.entries(params))url.searchParams.set(k,v);
+      const result=await request(url.href,{headers:{'Access-Token':env.TIKTOK_ACCESS_TOKEN}},'tiktok_request_failed');
+      if(result.code!==0||!result.data)throw new SafeError('tiktok_request_failed',502);
+      return result.data;
+     };
+     const account=await readTikTok('business/get/',{business_id:env.TIKTOK_BUSINESS_ID,fields:JSON.stringify(['username'])});
+     if(account.username?.toLowerCase()!=='melatimasresidence')throw new SafeError('tiktok_account_mismatch',409);
+     context={account:env.TIKTOK_BUSINESS_ID,revision:hash(env.TIKTOK_ACCESS_TOKEN)};
+    }else{
+     const missing=['instagram_manage_comments'].filter(p=>!row?.permissions?.includes(p));
+     if(action==='social_status')return send(200,{platform,status:row?.status==='connected'&&!missing.length?'ready':'permission_required',missing});
+     live(row);
+     if(row.status!=='connected')throw new SafeError('select_asset_first',409);
+     if(missing.length){const e=new SafeError('comments_permissions_missing',409);e.permissions=missing;throw e;}
+     const credentials=unseal(row.credential,c.key);
+     if(!credentials.page_token||!/^\d+$/.test(row.instagram_id))throw new SafeError('select_asset_first',409);
+     context={account:row.instagram_id,revision:row.revision};
+     readGraph=(path,params)=>graph(c,path,credentials.page_token,params);
+    }
+    return send(200,await readSocial({action,platform,params:u.searchParams,context,readGraph,readTikTok,
+     seal:value=>seal(value,c.key),unseal:value=>unseal(value,c.key),now:clock(),fail:(code,status)=>new SafeError(code,status)}));
    }
    live(row);const bundle=unseal(row.credential,c.key);
    if(action==='assets'||action==='select'){
