@@ -226,3 +226,16 @@ html[data-mmr-color] .trend-values .table-wrap{margin-top:6px;max-width:640px;ma
  html[data-mmr-color] #page-crm-dashboard .analytics-charts .pie3d{width:185px;height:185px}
  html[data-mmr-color] #page-crm-dashboard .analytics-charts .pie3d-legend{font-size:12px;min-width:110px;max-width:100%}
 }
+
+/* Filters on the left, primary creation action at the far right. */
+html[data-mmr-color] .list-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+html[data-mmr-color] .list-filters .field{flex:0 1 170px;min-width:130px}
+html[data-mmr-color] #page-leads .list-filters .field:first-child{flex:0 1 240px;min-width:200px}
+html[data-mmr-color] .list-filters .field :is(input,select){width:100%;min-width:0}
+html[data-mmr-color] .list-filters .toolbar-create{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+@media(max-width:760px){
+ html[data-mmr-color] .list-filters .field{flex:1 1 140px;min-width:0}
+ html[data-mmr-color] #page-leads .list-filters .field:first-child{flex:1 1 200px;min-width:0}
+ html[data-mmr-color] .list-filters>.btn{min-height:44px}
+ html[data-mmr-color] .list-filters .toolbar-create{margin-left:auto}
+}
