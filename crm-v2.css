@@ -6,3 +6,49 @@
 #meta-connection form{display:grid;gap:8px;max-width:650px;margin-top:12px}
 #meta-connection select{width:100%;min-width:0;padding:8px;font:inherit}
 #meta-connection .actions{margin:10px 0;flex-wrap:wrap}
+
+/* Guided consumer process and Instagram inbox */
+
+   #instagram-inbox{--chat-brand:#1F4E79;--chat-soft:#eaf2fa}
+   #instagram-inbox .inbox-detail{min-width:0;margin-top:16px;border-top:1px solid var(--line,#e6eaf0);padding-top:12px}
+   #instagram-inbox .inbox-detail h3{margin:0 0 6px}
+   #instagram-inbox .inbox-chat{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;background:var(--bg,#f4f7fb);border:1px solid var(--line,#e6eaf0);border-radius:12px;max-height:65vh;overflow-y:auto;overflow-x:hidden}
+   #instagram-inbox .inbox-day{align-self:center;font-size:12px;color:var(--muted,#667085);background:var(--panel,#fff);padding:4px 10px;border-radius:20px;margin:4px 0}
+   #instagram-inbox .inbox-message{width:fit-content;max-width:78%;padding:8px 12px;border:1px solid var(--line,#e6eaf0);border-radius:12px;background:var(--panel,#fff);color:var(--ink,#172033);box-shadow:0 2px 5px rgba(31,78,121,.04)}
+   #instagram-inbox .inbox-message.incoming{align-self:flex-start;border-bottom-left-radius:3px}
+   #instagram-inbox .inbox-message.outgoing{align-self:flex-end;background:var(--chat-soft);border-color:#cbdced;border-bottom-right-radius:3px}
+   #instagram-inbox .inbox-sender{display:block;color:var(--chat-brand);font-size:12px}
+   #instagram-inbox .inbox-message-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-size:14px;line-height:1.45}
+   #instagram-inbox .inbox-message time{display:block;text-align:right;font-size:11px;color:#526478;margin-top:4px}
+   @media(max-width:600px){#instagram-inbox .inbox-chat{padding:8px}#instagram-inbox .inbox-message{max-width:90%}#instagram-inbox .btn{min-height:44px}}
+  
+.crm-extra{margin-top:12px}.crm-extra summary{cursor:pointer;color:#1f4e79;padding:8px 0;font-weight:700}.crm-extra[open] summary{margin-bottom:8px}
+.consumer-steps{list-style:none;display:flex;gap:6px;padding:0;margin:16px 0;flex-wrap:wrap}
+.consumer-steps li{display:flex;align-items:center;gap:5px;color:#63758a;font-size:13px;flex:1;white-space:nowrap}
+.consumer-steps li span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#edf0f4;color:#526478}
+.consumer-steps li.done{color:#1f4e79;font-weight:700}.consumer-steps li.done span{background:#1f4e79;color:#fff}
+.consumer-steps li[aria-current]{text-decoration:underline;text-underline-offset:4px}
+.consumer-next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#edf5fc;border:1px solid #d5e4f1;border-radius:10px}
+.consumer-next strong{font-size:13px;color:#1f4e79}.consumer-next p{font-size:13px;margin:4px 0;line-height:1.5}
+.consumer-next .btn{flex-shrink:0}.crm-dialog .hint{font-size:12px;color:#63758a}
+#instagram-inbox .inbox-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;margin-top:12px}
+#instagram-inbox .inbox-list{min-width:0;max-height:75vh;overflow:auto}
+#instagram-inbox .inbox-detail{margin:0;padding:0 0 0 16px;border-top:0;border-left:1px solid var(--line,#e6eaf0)}
+#instagram-inbox .inbox-person{border-bottom:1px solid var(--line,#e6eaf0);padding:10px;border-radius:8px;overflow-wrap:anywhere}
+#instagram-inbox .inbox-person.selected{background:#edf5fc;box-shadow:inset 3px 0 #1f4e79}
+#instagram-inbox .inbox-person strong{font-size:14px}#instagram-inbox .inbox-preview{font-size:13px;margin:5px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#instagram-inbox .inbox-person small{display:block;color:#63758a;font-size:11px}
+#instagram-inbox .inbox-person .btn{margin-top:6px;font-size:12px}
+#instagram-inbox .inbox-next{border:1px solid #d5e4f1;border-radius:9px;padding:10px;background:#f4f8fc}
+#instagram-inbox .inbox-next p{margin:0 0 8px;font-size:13px;line-height:1.5}
+#instagram-inbox .inbox-back{display:none}#instagram-inbox .inbox-empty{font-size:14px;color:#63758a;padding:16px}
+#instagram-inbox h2{font-size:18px;margin:0 0 8px}#instagram-inbox>.hint{font-size:13px;line-height:1.6;color:#526478}
+@media(max-width:760px){
+ .consumer-steps{gap:8px}.consumer-steps li{flex:0 0 auto;font-size:12px}.consumer-steps li span{width:22px;height:22px}
+ .consumer-next{align-items:stretch;flex-direction:column}.consumer-next .btn{min-height:44px}
+ .journey-tabs .btn{min-height:44px}
+ #instagram-inbox .inbox-layout{display:block}#instagram-inbox .inbox-detail{display:none;padding:0;border:0}
+ #instagram-inbox.inbox-open .inbox-list{display:none}#instagram-inbox.inbox-open .inbox-detail{display:block}
+ #instagram-inbox .inbox-back{display:inline-block;margin-bottom:12px}#instagram-inbox .inbox-chat{max-height:55dvh}
+ #instagram-inbox .inbox-person .btn{min-height:44px}#instagram-inbox .inbox-list{max-height:65dvh}
+}

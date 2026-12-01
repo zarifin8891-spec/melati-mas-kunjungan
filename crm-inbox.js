@@ -40,10 +40,10 @@
  async function convert(){
   if(!selected)return;
   const seq=generation,person=selected;
-  const result=await sb.from('mmr_v2_leads').select('lead_no').eq('instagram_account_id',person.account_id).eq('instagram_sender_id',person.sender_id).limit(1);
+  const result=await sb.from('mmr_v2_leads').select('id,lead_no').eq('instagram_account_id',person.account_id).eq('instagram_sender_id',person.sender_id).limit(1);
   if(seq!==generation)return;
   if(result.error)throw Error('Belum dapat memeriksa lead. Coba lagi.');
-  if(result.data.length){status.textContent='Pengirim ini sudah tercatat sebagai lead L-'+String(result.data[0].lead_no).padStart(4,'0')+'. Buka Leads & Follow-up untuk melanjutkan.';return;}
+  if(result.data.length){await window.mmrJourney.open(result.data[0].id);return;}
   document.dispatchEvent(new CustomEvent('mmr:instagram-lead',{detail:{
    nama:person.username?'@'+person.username:'Pengirim Instagram',sumber:'Instagram',
    catatan:'Percakapan Instagram '+(person.username?'@'+person.username:person.sender_id)+'\n'+(person.last_message||''),
@@ -56,9 +56,20 @@
   const result=await api('inbox_messages',{handle:person.handle});
   if(seq!==generation)return;
   selected={...person,...result};
+  host.classList.add('inbox-open');
+  list.querySelectorAll('[data-sender]').forEach(row=>row.classList.toggle('selected',row.dataset.sender===person.sender_id));
+  const back=action('← Daftar percakapan',()=>{host.classList.remove('inbox-open');},detail);back.classList.add('inbox-back');
   text('h3',person.username?'@'+person.username:'Pengirim '+person.sender_id,detail);
   text('p','20 pesan terbaru yang tersedia • Dibaca dari atas ke bawah • Waktu WIB.',detail).className='hint';
-  action('Jadikan Lead',convert,detail);
+  const nextBox=text('div','',detail);nextBox.className='inbox-next';
+  text('p','Tertarik membeli? Simpan pengirim sebagai lead, lalu lanjutkan follow-up dan booking.',nextBox);
+  const leadButton=action('Simpan sebagai Lead',convert,nextBox);leadButton.className='btn primary';
+  const identity=await sb.from('mmr_v2_leads').select('id,lead_no').eq('instagram_account_id',person.account_id).eq('instagram_sender_id',person.sender_id).limit(1);
+  if(seq!==generation)return;
+  if(!identity.error&&identity.data.length){
+   nextBox.querySelector('p').textContent='Sudah tercatat sebagai lead L-'+String(identity.data[0].lead_no).padStart(4,'0')+'. Lanjutkan proses konsumen yang sama.';
+   leadButton.textContent='Lanjutkan Proses Lead';
+  }
   const messages=[...result.messages].map((message,index)=>({...message,index,stamp:Date.parse(message.created_at)}));
   // Meta returns newest first. Sort explicit timestamps, retaining provider order for ties.
   messages.reverse().sort((a,b)=>Number.isFinite(a.stamp)&&Number.isFinite(b.stamp)?a.stamp-b.stamp:0);
@@ -86,47 +97,37 @@
   status.textContent='Memuat daftar percakapan Instagram…';
   const result=await api('inbox',append&&next?{cursor:next}:{});
   if(seq!==generation)return;
-  if(!append){list.replaceChildren();detail.replaceChildren();selected=null;}
+  if(!append){list.replaceChildren();detail.replaceChildren();text('p','Pilih percakapan di daftar untuk membaca pesan dan melanjutkan ke lead.',detail).className='inbox-empty';selected=null;host.classList.remove('inbox-open');}
   list.querySelector('[data-inbox-more]')?.remove();
   for(const person of result.conversations){
-   const article=document.createElement('article');article.style.cssText='padding:10px 0;border-bottom:1px solid #e6eaf0';
+   const article=document.createElement('article');article.className='inbox-person';article.dataset.sender=person.sender_id;
    text('strong',person.username?'@'+person.username:'Pengirim '+person.sender_id,article);
-   text('p',person.last_message||'Pesan tanpa teks',article);
+   text('p',person.last_message||'Lampiran / pesan tanpa teks',article).className='inbox-preview';
    text('small',time(person.updated_at),article);
-   action('Buka pesan',()=>openConversation(person),article);
+   action('Buka percakapan',()=>openConversation(person),article);
    list.appendChild(article);
   }
   next=result.next_cursor;
   if(next)action('Percakapan berikutnya',()=>load(true),list).dataset.inboxMore='true';
   if(!list.children.length)text('p','Tidak ada percakapan yang dikembalikan Meta.',list);
-  status.textContent='Daftar percakapan berhasil dimuat.';
+  status.textContent='Pilih Buka percakapan pada pengirim yang ingin ditindaklanjuti.';
  }
  function init(){
   const social=document.getElementById('page-social');if(!social)return;
-  const style=document.createElement('style');style.textContent=`
-   #instagram-inbox{--chat-brand:#1F4E79;--chat-soft:#eaf2fa}
-   #instagram-inbox .inbox-detail{min-width:0;margin-top:16px;border-top:1px solid var(--line,#e6eaf0);padding-top:12px}
-   #instagram-inbox .inbox-detail h3{margin:0 0 6px}
-   #instagram-inbox .inbox-chat{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;background:var(--bg,#f4f7fb);border:1px solid var(--line,#e6eaf0);border-radius:12px;max-height:65vh;overflow-y:auto;overflow-x:hidden}
-   #instagram-inbox .inbox-day{align-self:center;font-size:12px;color:var(--muted,#667085);background:var(--panel,#fff);padding:4px 10px;border-radius:20px;margin:4px 0}
-   #instagram-inbox .inbox-message{width:fit-content;max-width:78%;padding:8px 12px;border:1px solid var(--line,#e6eaf0);border-radius:12px;background:var(--panel,#fff);color:var(--ink,#172033);box-shadow:0 2px 5px rgba(31,78,121,.04)}
-   #instagram-inbox .inbox-message.incoming{align-self:flex-start;border-bottom-left-radius:3px}
-   #instagram-inbox .inbox-message.outgoing{align-self:flex-end;background:var(--chat-soft);border-color:#cbdced;border-bottom-right-radius:3px}
-   #instagram-inbox .inbox-sender{display:block;color:var(--chat-brand);font-size:12px}
-   #instagram-inbox .inbox-message-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-size:14px;line-height:1.45}
-   #instagram-inbox .inbox-message time{display:block;text-align:right;font-size:11px;color:#526478;margin-top:4px}
-   @media(max-width:600px){#instagram-inbox .inbox-chat{padding:8px}#instagram-inbox .inbox-message{max-width:90%}#instagram-inbox .btn{min-height:44px}}
-  `;document.head.appendChild(style);
   host=document.createElement('div');host.className='panel';host.id='instagram-inbox';
-  text('h2','Inbox Instagram',host);
-  text('p','@melatimasresidence • Akses administrator',host).className='hint';
+  text('h2','Pesan Instagram → Lead',host);
+  text('p','1. Pilih percakapan   →   2. Simpan sebagai lead   →   3. Lanjutkan proses konsumen',host).className='hint';
   status=text('p','Klik Muat Inbox untuk membaca percakapan yang diizinkan Meta.',host);status.setAttribute('role','status');
   action('Muat Inbox',()=>load(),host);
-  list=document.createElement('div');detail=document.createElement('div');detail.className='inbox-detail';host.append(list,detail);social.appendChild(host);
+  const layout=text('div','',host);layout.className='inbox-layout';
+  list=text('div','',layout);list.className='inbox-list';
+  detail=text('div','',layout);detail.className='inbox-detail';
+  text('p','Pilih Muat Inbox, lalu buka salah satu percakapan.',detail).className='inbox-empty';
+  social.prepend(host);
   const visibility=()=>{host.hidden=document.body.dataset.userRole!=='admin';};
   visibility();
   document.addEventListener('mmr:navigate',visibility);
-  sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;selected=null;next=null;list.replaceChildren();detail.replaceChildren();status.textContent='Masuk sebagai administrator untuk membuka Inbox.';host.hidden=true;}});
+  sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;selected=null;next=null;host.classList.remove('inbox-open');list.replaceChildren();detail.replaceChildren();status.textContent='Masuk sebagai administrator untuk membuka Inbox.';host.hidden=true;}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
