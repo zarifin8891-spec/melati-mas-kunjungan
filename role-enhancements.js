@@ -37,16 +37,6 @@
     const settingBtn = document.querySelector('.nav button[data-page="settings"]');
     if (settingBtn) settingBtn.style.display = profile.role === 'admin' ? '' : 'none';
 
-    const brand = document.querySelector('.sidebar .brand');
-    if (brand && !document.getElementById('roleBadge')) {
-      const badge = document.createElement('span');
-      badge.id = 'roleBadge';
-      badge.textContent = roleLabel(profile.role);
-      badge.style.cssText = 'display:inline-block;margin-top:5px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#d9eee9;font-size:10px;font-weight:700';
-      const text = brand.querySelector('div');
-      if (text) text.appendChild(badge);
-    }
-
     if (profile.role === 'admin') addUserManagement();
   }
 

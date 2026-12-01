@@ -63,4 +63,21 @@ test('isolated database: pipeline mutations and role boundaries',async t=>{
  await t.test('active booking prevents direct lead cancellation',()=>actor('marketing',async()=>{await visit();await booking();await assert.rejects(db.query("update mmr_v2_leads set status='Batal' where id=$1",[ids.lead]),/Status closing/);}));
  await t.test('follow-up is closed after akad',()=>actor('marketing',async()=>{await visit();await booking();const {rows:[b]}=await db.query('select id from mmr_v2_bookings where lead_id=$1',[ids.lead]);await db.query("insert into mmr_v2_akad(booking_id,tanggal,nomor_referensi,created_by) values($1,'2026-12-04','SYNTHETIC-END',auth.uid())",[b.id]);await assert.rejects(db.query("insert into mmr_v2_followups(lead_id,tanggal,metode,hasil,next_followup,created_by) values($1,'2026-12-05','WhatsApp','Should fail','2026-12-06',auth.uid())",[ids.lead]),/akad|Akad/);}));
  await t.test('all synthetic transactions roll back',async()=>{assert.equal((await db.query('select * from mmr_v2_leads')).rows.length,2);assert.equal((await db.query('select * from mmr_v2_bookings')).rows.length,0);assert.equal((await db.query('select * from mmr_v2_akad')).rows.length,0);});
+ // Audit observation, not a security pass: reproduce existing auto-provisioning.
+ // This insert is local only and models a user after Auth verifies their email.
+ await db.exec('alter table auth.users add column email text, add column raw_user_meta_data jsonb default '+lit('{}')+'::jsonb');
+ await db.exec(fs.readFileSync('tests/fixtures/handle-new-user-20261201.sql','utf8'));
+ await db.exec('create trigger synthetic_signup after insert on auth.users for each row execute function public.handle_new_user()');
+ await db.exec('begin');
+ try{
+  const signupId=randomUUID();
+  await db.query('insert into auth.users(id,email) values($1,$2)',[signupId,'signup-observation@example.invalid']);
+  const {rows:[profile]}=await db.query('select role,active from profiles where id=$1',[signupId]);
+  assert.equal(profile.role,'marketing');assert.equal(profile.active,true);
+  await db.query("select set_config('request.jwt.claim.sub',$1,true)",[signupId]);await db.exec('set local role authenticated');
+  const visible=(await db.query('select id from mmr_v2_leads')).rows.length;
+  assert.equal(visible,2);
+  t.diagnostic('OPEN AUDIT FINDING: legacy automatic active Marketing profile can read CRM after public signup; project signup restriction awaits approval. No live signup was performed.');
+ }finally{await db.exec('rollback');}
+
 });

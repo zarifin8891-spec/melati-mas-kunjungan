@@ -356,3 +356,12 @@ html[data-mmr-color] #authScreen .reset-panel label{color:var(--muted)}
 html[data-mmr-color] #authScreen .reset-panel input{background:var(--input);color:var(--ink);border-color:var(--line);min-width:0}
 html[data-mmr-color] #authScreen .reset-cancel{background:var(--soft);color:var(--ink)}
 @media(max-width:760px){html[data-mmr-color] #authScreen .reset-panel :is(input,button){min-height:44px}html[data-mmr-color] #authScreen .reset-panel input{font-size:16px;width:100%}}
+
+/* Dashboard panel totals sit outside the transformed pie, at the lower right. */
+html[data-mmr-color] .sidebar .brand>div{width:100%;justify-content:center;text-align:center}
+html[data-mmr-color] #page-crm-dashboard .analytics-charts>.panel{display:flex;flex-direction:column}
+html[data-mmr-color] #page-crm-dashboard :is(#analytics-source,#analytics-pay,#analytics-status){display:flex;flex-direction:column;flex:1;min-width:0}
+html[data-mmr-color] #page-crm-dashboard .pie3d-wrap{flex:1}
+.chart-total{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;margin-top:auto;padding-top:10px;text-align:right;white-space:nowrap}
+.chart-total span{font-size:12px;color:var(--muted)}
+.chart-total b{font-size:25px;line-height:1.1;color:#E2BE70;font-weight:800}

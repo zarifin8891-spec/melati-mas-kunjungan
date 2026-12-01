@@ -34,6 +34,7 @@ assert(html.includes('analytics-summary-grid'),'Summary tables grouped');
 assert(html.includes('Funnel Penjualan')&&html.includes('Leads per Sumber')&&html.includes('Kinerja Sales'),'Three table panels retained');
 assert(html.includes('<svg')&&!html.includes('trend-bars'),'Area replaces bars');
 assert(pies===2,'Both pie charts still render');
+assert(nodes.get('analytics-source').innerHTML.includes('Total Leads</span><b>61</b>'),'Source panel total uses all leads, not only visible source rows');
 assert(nodes.get('analytics-error').hidden,'No period element error');
 
 const queries=[];

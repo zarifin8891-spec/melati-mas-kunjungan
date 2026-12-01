@@ -80,8 +80,10 @@
 
     const rows = Array.isArray(data) && data.every(Array.isArray) ? data : counts(data, key);
     const total = rows.reduce((sum, row) => sum + row[1], 0);
+    const totalLabel=key==='pembayaran'?'Total Booking':key==='status'?'Total Leads':'Total';
+    const totalMarkup='<div class="chart-total"><span>'+totalLabel+'</span><b>'+Number(total).toLocaleString('id-ID')+'</b></div>';
     if (!rows.length || !total) {
-      host.innerHTML = '<div class="empty">Tidak ada data</div>';
+      host.innerHTML = '<div class="empty">Tidak ada data</div>'+totalMarkup;
       return;
     }
 
@@ -106,11 +108,10 @@
             <div class="pie3d-depth"></div>
             <div class="pie3d-top"></div>
             <div class="pie3d-highlight"></div>
-            <div class="pie3d-total"><b>${total}</b><span>Total</span></div>
           </div>
         </div>
         <div class="pie3d-legend">${legendRows}</div>
-      </div>`;
+      </div>${totalMarkup}`;
   }
 
   function patchRenderers() {
