@@ -40,13 +40,17 @@
   const filterRefresh=[];
   // Collapse secondary filters without moving controls or replacing their listeners.
   for(const [i,filters] of Array.from(document.querySelectorAll('.content .filters')).entries()){
-   if(!filters.closest('.page.crm'))continue;
+   if(!filters.closest('.page.crm')||filters.closest('#social-comments'))continue;
    filters.classList.add('mobile-filters');filters.id||='mobile-filters-'+i;
    const search=filters.querySelector('input[type="text"],input:not([type])');search?.closest('.field')?.classList.add('mobile-search');
    const toggle=document.createElement('button');toggle.type='button';toggle.className='btn secondary mobile-filter-toggle';toggle.setAttribute('aria-controls',filters.id);toggle.setAttribute('aria-expanded','false');
    function refresh(){
     const count=Array.from(filters.querySelectorAll('.field:not(.mobile-search) input,.field:not(.mobile-search) select')).filter(el=>el.value).length;
-    const label=(filters.classList.contains('filters-expanded')?'Tutup filter':'Filter')+(count?' · '+count:'');
+    let label=(filters.classList.contains('filters-expanded')?'Tutup filter':'Filter')+(count?' · '+count:'');
+    if(filters.closest('#page-crm-dashboard')){
+     const short=value=>value?new Date(value+'T12:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):'—';
+     label=filters.classList.contains('filters-expanded')?'Tutup periode':'Periode · '+short(document.getElementById('analytics-from').value)+' – '+short(document.getElementById('analytics-to').value);
+    }
     if(toggle.textContent!==label)toggle.textContent=label;
    }
    toggle.onclick=()=>{const open=filters.classList.toggle('filters-expanded');toggle.setAttribute('aria-expanded',String(open));refresh();};

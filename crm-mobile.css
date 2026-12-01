@@ -124,6 +124,12 @@
  html[data-mmr-color] #instagram-inbox .inbox-message{padding:10px;max-width:91%}
  html[data-mmr-color] #instagram-inbox .inbox-message-text{font-size:14px;line-height:1.6}
  html[data-mmr-color] #instagram-inbox .inbox-next .btn{width:100%}
+ html[data-mmr-color] #instagram-inbox.inbox-open>:is(h2,p,button){display:none}
+ html[data-mmr-color] #instagram-inbox.inbox-open .inbox-layout{margin-top:0}
+ html[data-mmr-color] #instagram-inbox.inbox-open .inbox-detail h3{font-size:16px;line-height:1.4;margin:0 0 4px}
+ html[data-mmr-color] #instagram-inbox.inbox-open .inbox-next p{display:none}
+ html[data-mmr-color] #instagram-inbox.inbox-open .inbox-next{padding:8px;margin:10px 0}
+ html[data-mmr-color] #instagram-inbox.inbox-open .inbox-chat{max-height:calc(100dvh - 360px)}
  html[data-mmr-color] #social-comments .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
  html[data-mmr-color] #social-comments .filters .field{width:100%;min-width:0;max-width:100%}
  html[data-mmr-color] #page-settings #settingGrid{grid-template-columns:minmax(0,1fr);gap:10px}
