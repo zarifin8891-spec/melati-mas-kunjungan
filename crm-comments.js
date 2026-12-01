@@ -62,7 +62,7 @@
   el('h2','Komentar → Lead',host);
   const filters=el('div',null,host);filters.className='filters list-filters';
   function field(label){const f=el('div',null,filters);f.className='field';el('label',label,f);return f;}
-  let f=field('PLATFORM');platform=el('select',null,f);platform.id='social-platform';f.querySelector('label').htmlFor=platform.id;
+  let f=field('PLATFORM');platform=el('select',null,f);platform.id='comment-platform';f.querySelector('label').htmlFor=platform.id;
   for(const value of ['Instagram','TikTok'])el('option',value,platform).value=value;
   f=field('POSTING');posts=el('select',null,f);posts.id='social-post';f.querySelector('label').htmlFor=posts.id;posts.onchange=()=>run(()=>loadComments());
   button('Muat Posting',()=>loadPosts(),filters);

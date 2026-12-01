@@ -1,6 +1,7 @@
 (() => {
   let checking = false;
   let lastUserId = null;
+  let checkedAt = 0;
 
   async function enforce() {
     if (checking || typeof sb === 'undefined') return;
@@ -14,7 +15,7 @@
         return;
       }
 
-      if (lastUserId === user.id && document.body.dataset.accountChecked === 'true') return;
+      if (lastUserId === user.id && document.body.dataset.accountChecked === 'true' && Date.now()-checkedAt < 60000) return;
 
       const { data: profile, error } = await sb
         .from('profiles')
@@ -41,6 +42,7 @@
       }
 
       lastUserId = user.id;
+      checkedAt = Date.now();
       document.body.dataset.accountChecked = 'true';
       document.body.dataset.userRole = profile.role || 'marketing';
       document.body.dataset.userName = profile.full_name || '';
@@ -58,6 +60,7 @@
         setTimeout(enforce, 0);
       } else if (event === 'SIGNED_OUT') {
         lastUserId = null;
+        checkedAt = 0;
         document.body.dataset.accountChecked = 'false';
       }
     });

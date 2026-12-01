@@ -104,6 +104,7 @@ html[data-mmr-color] .crm .pager{margin-top:7px;font-size:12px}
 html[data-mmr-color] .analytics-kpis{gap:8px;margin-bottom:10px}
 html[data-mmr-color] .analytics-kpis .card{padding:9px 12px}
 html[data-mmr-color] .analytics-kpis b{margin-top:3px}
+html[data-mmr-color] .analytics-kpis span{color:var(--muted)}
 html[data-mmr-color] .analytics-charts,html[data-mmr-color] .analytics-two{gap:10px}
 html[data-mmr-color] .crm-dialog{padding:14px;width:min(780px,calc(100% - 24px))}
 html[data-mmr-color] .crm-dialog h2{font-size:18px;margin-bottom:10px}
@@ -303,3 +304,37 @@ html[data-mmr-color] #settingGrid .pill{max-width:100%;white-space:normal;overfl
 #social-comments .pager{justify-content:flex-end;gap:8px}
 #social-comment-dialog .social-full-text{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){#social-comments .field{flex:1;min-width:135px}#social-comments .social-comment-text{max-width:36ch;min-height:44px}#social-comments button{min-height:44px}}
+
+/* Audit usability: contrast, local overflow, and reachable mobile navigation. */
+.sidebar-close{display:none}
+html[data-mmr-color] #authScreen details{background:var(--input)!important;color:var(--ink);border:1px solid var(--line)!important}
+html[data-mmr-color] #authScreen details summary{color:var(--accent);padding:8px;cursor:pointer}
+html[data-mmr-color] #authScreen details :is(label,input,button){color:var(--ink)}
+html[data-mmr-color] #authScreen details input{background:var(--input)!important;border-color:var(--line)!important}
+html[data-mmr-color] #social-account-targets small{color:var(--muted)!important}
+html[data-mmr-color] .top-left{min-width:0}
+html[data-mmr-color] #userInfo{overflow-wrap:anywhere;line-height:1.35}
+html[data-mmr-color] .mobile-menu-btn{background:var(--soft);color:var(--ink);flex-shrink:0}
+html[data-mmr-color] .table-wrap{overscroll-behavior-x:contain}
+@media(max-width:760px){
+ body.menu-open{overflow:hidden}
+ .sidebar-close{display:block;margin:0 0 8px auto}
+ html[data-mmr-color] .sidebar{height:100dvh;overflow-y:auto;padding-bottom:62px}
+ html[data-mmr-color] .sidebar .foot{position:static;margin:20px 8px 0}
+ html[data-mmr-color] .mobile-menu-btn{width:44px;height:44px}
+ html[data-mmr-color] .topbar{gap:8px;align-items:flex-start}
+ html[data-mmr-color] .topbar h1{line-height:1.2}
+ html[data-mmr-color] #userInfo{display:block;font-size:11px;margin-top:3px}
+ html[data-mmr-color] .topbar>.top-left{flex:1}
+ html[data-mmr-color] .topbar>div:last-child{flex-shrink:0}
+ html[data-mmr-color] .filters :is(input,select){font-size:16px;min-height:44px}
+ html[data-mmr-color] .crm .pager{align-items:flex-start;flex-wrap:wrap}
+ html[data-mmr-color] .crm .pager>.actions{margin-left:auto}
+ html[data-mmr-color] .crm-dialog{max-height:calc(100dvh - 20px);overflow-y:auto;overflow-x:hidden}
+ html[data-mmr-color] .crm-dialog .panel-head>div{min-width:0;overflow-wrap:anywhere}
+ html[data-mmr-color] .crm-dialog .panel-head .btn{flex-shrink:0}
+ html[data-mmr-color] #page-crm-dashboard .analytics-charts .pie3d-wrap{flex-wrap:wrap;justify-content:center;gap:0 12px}
+ html[data-mmr-color] #page-crm-dashboard .analytics-charts .pie3d-legend{flex:1 1 100%;max-width:280px;margin:0 auto 12px}
+ html[data-mmr-color] #page-crm-dashboard .analytics-charts .pie3d-legend>div{gap:6px}
+ html[data-mmr-color] #social-comments .field:has(#social-post){min-width:0;max-width:100%;flex:1 1 100%}
+}

@@ -20,7 +20,7 @@
  async function load(){
   const seq=++request; $('crm-error').hidden=true;$('crm-body').innerHTML='<tr><td colspan="13" class="empty">Memuat leads...</td></tr>';
   try{
-   let q=sb.from('mmr_v2_pipeline').select('*',{count:'exact'}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);
+   let q=sb.from('mmr_v2_pipeline').select('*',{count:'exact'}).order('tanggal_masuk',{ascending:false}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);
    const term=$('crm-search').value.trim().replace(/[%_,().]/g,' '),st=$('crm-stage').value,due=$('crm-due').value;
    if(term)q=q.or(`nama.ilike.%${term}%,telepon.ilike.%${term}%,sales.ilike.%${term}%`);
    if(st)q=q.eq('pipeline_status',st);

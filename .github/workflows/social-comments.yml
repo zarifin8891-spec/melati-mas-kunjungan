@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/meta-backend.mjs tests/social-comments.mjs
-      - run: node --check crm-comments.js && node --check crm-social-origin.js && node --check crm-v2.js && node --check sw.js
+      - run: node --test tests/*.mjs
+      - run: node --check crm-comments.js && node --check crm-social-origin.js && node --check crm-v2.js && node --check crm-accessibility.js && node --check crm-meta.js && node --check sw.js
