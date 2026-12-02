@@ -51,7 +51,7 @@
    const search=filters.querySelector('input[type="text"],input:not([type])');search?.closest('.field')?.classList.add('mobile-search');
    const toggle=document.createElement('button');toggle.type='button';toggle.className='btn secondary mobile-filter-toggle';toggle.setAttribute('aria-controls',filters.id);toggle.setAttribute('aria-expanded','false');
    function refresh(){
-    const count=Array.from(filters.querySelectorAll('.field:not(.mobile-search) input,.field:not(.mobile-search) select')).filter(el=>el.value).length;
+    const count=Array.from(filters.querySelectorAll('.field:not(.mobile-search) input,.field:not(.mobile-search) select')).filter(el=>el.value&&!el.closest('.field').hidden&&(el.id!=='crm-deleted'||el.value==='deleted')).length;
     let label=(filters.classList.contains('filters-expanded')?'Tutup filter':'Filter')+(count?' · '+count:'');
     if(filters.closest('#page-crm-dashboard')){
      const short=value=>value?new Date(value+'T12:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):'—';

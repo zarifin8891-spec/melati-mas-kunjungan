@@ -18,15 +18,16 @@
   const token=++seq,d=$('journey-dialog');if(!d.open)d.showModal();
   d.innerHTML='<h2>Memuat perjalanan konsumen...</h2><p id="journey-error" role="alert" class="error" hidden></p><button class="btn secondary" data-journey-close>Tutup</button>';
   try{
-   const [lr,vr,br,fr]=await Promise.all([
+   let [lr,vr,br,fr]=await Promise.all([
     sb.from('mmr_v2_pipeline').select('*').eq('id',id).single(),
     sb.from('mmr_v2_all_visits').select('*').eq('lead_id',id).order('created_at',{ascending:false}).range(0,29),
     sb.from('mmr_v2_bookings').select('*,mmr_v2_akad(*)').eq('lead_id',id).order('created_at',{ascending:false}).range(0,29),
     sb.from('mmr_v2_followups').select('tanggal,metode,hasil,next_followup,created_at').eq('lead_id',id).order('created_at',{ascending:false}).range(0,4)
    ]);
+   if(lr.error?.code==='PGRST116'){const archived=await sb.from('mmr_v2_pipeline_including_deleted').select('*').eq('id',id).single();if(!archived.error&&archived.data)lr={...archived,data:{...archived.data,_deleted:true}};}
    if(token!==seq||!d.open)return;for(const r of [lr,vr,br,fr])if(r.error)throw r.error;
-   const l=lr.data,visits=vr.data,bookings=br.data,followups=fr.data,active=bookings.find(b=>b.status!=='Batal'),terminal=['Batal','Akad'].includes(l.pipeline_status);
-   const canBook=!terminal&&!active&&visits.length>0,canAkad=active?.status==='Booking';
+   const l=lr.data,visits=vr.data,bookings=br.data,followups=fr.data,active=bookings.find(b=>b.status!=='Batal'),terminal=!!l._deleted||['Batal','Akad'].includes(l.pipeline_status);
+   const canBook=!terminal&&!active&&visits.length>0,canAkad=!l._deleted&&active?.status==='Booking';
    const hasAkad=active?.status==='Akad'||l.pipeline_status==='Akad';
    const current=hasAkad?4:active?3:visits.length?2:followups.length?1:0;
    const labels=['Lead','Follow-up','Kunjungan','Booking','Akad'];
@@ -69,7 +70,8 @@
     };
    }
    if(l.pipeline_status==='Booking (riwayat)')$('journey-error').insertAdjacentHTML('beforebegin','<p class="notice">Status awal Closing/Booking sudah dipertahankan sebagai booking riwayat. Lengkapi kode unit dan tanggal booking sebenarnya melalui + Booking.</p>');
-   render(tab);
+   if(l._deleted)$('journey-error').insertAdjacentHTML('beforebegin','<p class="notice">Lead berada di daftar Dihapus. Riwayat tetap tersedia; Administrator dapat memulihkannya.</p>');
+   render(l._deleted?'summary':tab);
   }catch(e){if(token===seq)fail('journey-error',e);}
  }
  async function loadList(kind){

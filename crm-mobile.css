@@ -180,3 +180,8 @@
  html[data-mmr-color] #lead-actions-dialog h2{margin-right:0}
  html[data-mmr-color] #lead-actions-dialog p{font-size:13px;line-height:1.6;color:var(--muted)}
 }
+
+@media(max-width:760px){
+ html[data-mmr-color] #page-leads table:not(.mobile-all-columns) tr>:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+ #page-leads .mobile-table-hint:has(+.table-wrap table:not(.mobile-all-columns)){display:none}
+}
