@@ -87,6 +87,21 @@
   }
   function decorate(){
    filterRefresh.forEach(refresh=>refresh());
+   // A compact table keeps consumer + stage + action within reach. Full columns
+   // remain available on HP; desktop always uses the original table order.
+   for(const table of document.querySelectorAll('#page-leads table')){
+    for(const row of table.rows){
+     if(!media.matches||row.cells.length!==13||row.dataset.mobileColumns)continue;
+     const cells=Array.from(row.cells);cells.forEach((cell,i)=>cell.dataset.originalColumn=i);
+     for(const i of [2,8,12,0,1,3,4,5,6,7,9,10,11])row.append(cells[i]);row.dataset.mobileColumns='true';
+    }
+    if(!table.dataset.mobileToggle){
+     table.dataset.mobileToggle='true';const b=document.createElement('button');b.type='button';b.className='mobile-columns-toggle';b.textContent='Tampilkan semua kolom';b.setAttribute('aria-expanded','false');
+     b.onclick=()=>{const open=table.classList.toggle('mobile-all-columns');b.setAttribute('aria-expanded',String(open));b.textContent=open?'Ringkas kolom':'Tampilkan semua kolom';};table.closest('.table-wrap').before(b);
+    }
+    // Restore desktop order immediately when the viewport grows.
+    if(!media.matches)for(const row of table.rows){if(!row.dataset.mobileColumns)continue;Array.from(row.cells).sort((a,b)=>Number(a.dataset.originalColumn)-Number(b.dataset.originalColumn)).forEach(cell=>row.append(cell));delete row.dataset.mobileColumns;}
+   }
    const kpis=document.querySelector('.analytics-kpis');
    if(kpis&&!kpis.querySelector('.mobile-kpi-toggle')){
     const b=document.createElement('button');b.type='button';b.className='mobile-kpi-toggle';b.textContent='Lihat 6 indikator lainnya';b.setAttribute('aria-expanded','false');
@@ -108,7 +123,7 @@
   let queued=false;
   const content=document.querySelector('.content');
   if(content)new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;decorate();});}).observe(content,{childList:true,subtree:true});
-  media.addEventListener('change',()=>{sync();});decorate();
+  media.addEventListener('change',()=>{sync();decorate();});decorate();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

@@ -10,17 +10,18 @@
  const code=r=>'L-'+String(r.lead_no).padStart(4,'0');
  const date=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
  const options=(a,value='')=>[...new Set([...a,...(value?[value]:[])])].map(v=>`<option value="${E(v)}" ${v===value?'selected':''}>${E(v)}</option>`).join('');
- let rows=[],page=0,total=0,request=0,busy=false,userId=null,timer;
+ let rows=[],page=0,total=0,request=0,busy=false,userId=null,timer,deleted=false,deleteReady=false,readiness=0;
  function showError(id,e){$(id).textContent=e?.message||String(e);$(id).hidden=false;}
  function openDialog(html){const d=$('crm-dialog');d.innerHTML=html;d.showModal();d.querySelector('input,select,textarea,button')?.focus();}
  const actions='<div class="modal-actions"><button type="button" class="btn secondary" data-close>Tutup</button><button type="submit" class="btn primary">Simpan</button></div>';
  const field=(label,name,value='',type='text',required=false)=>`<div class="field"><label for="crm-${name}">${E(label)}${required?' *':''}</label><input id="crm-${name}" name="${name}" type="${type}" value="${E(value)}" ${required?'required':''} ${type==='number'?'min="0" step="0.01"':''}></div>`;
  const select=(label,name,values,value='')=>`<div class="field"><label for="crm-${name}">${E(label)}</label><select id="crm-${name}" name="${name}">${options(values,value)}</select></div>`;
  async function session(){const r=await sb.auth.getUser();if(r.error||!r.data.user)throw Error('Sesi berakhir. Silakan masuk kembali.');userId=r.data.user.id;return userId;}
+ async function checkDeleteReady(){const token=++readiness;try{const r=await sb.from('mmr_v2_lead_deletions').select('lead_id').limit(0);if(token!==readiness)return;deleteReady=!r.error;}catch{deleteReady=false;}const option=$('crm-deleted')?.querySelector('[value=deleted]');if(option)option.disabled=!deleteReady;const note=$('crm-delete-note');if(note)note.hidden=deleteReady||document.body.dataset.userRole!=='admin';}
  async function load(){
   const seq=++request; $('crm-error').hidden=true;$('crm-body').innerHTML='<tr><td colspan="13" class="empty">Memuat leads...</td></tr>';
   try{
-   let q=sb.from('mmr_v2_pipeline').select('*',{count:'exact'}).order('tanggal_masuk',{ascending:false}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);
+   let q=sb.from(deleted?'mmr_v2_deleted_leads':'mmr_v2_pipeline').select('*',{count:'exact'}).order('tanggal_masuk',{ascending:false}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);
    const term=$('crm-search').value.trim().replace(/[%_,().]/g,' '),st=$('crm-stage').value,due=$('crm-due').value;
    if(term)q=q.or(`nama.ilike.%${term}%,telepon.ilike.%${term}%,sales.ilike.%${term}%`);
    if(st)q=q.eq('pipeline_status',st);
@@ -29,13 +30,30 @@
    if(due==='today')q=q.eq('next_followup',today()).neq('pipeline_status','Batal').neq('pipeline_status','Akad').eq('needs_followup_schedule',false);
    const r=await q;if(seq!==request)return;if(r.error)throw r.error;
    rows=r.data;total=r.count||0;
+   if(deleted&&document.body.dataset.userRole!=='admin')throw Error('Hanya Administrator yang dapat membuka daftar dihapus');
    if(!rows.length&&page>0){page--;return load();}
    $('crm-body').innerHTML=rows.length?rows.map(r=>{
     const overdue=!r.needs_followup_schedule&&!['Batal','Akad'].includes(effective(r))&&r.next_followup&&r.next_followup<today();
-    return '<tr><td>'+E(code(r))+'</td><td>'+date(r.tanggal_masuk)+'</td><td><b>'+E(r.nama)+'</b></td><td>'+(phone(r.telepon)?'<a href="https://wa.me/'+phone(r.telepon)+'" target="_blank" rel="noopener">'+E(r.telepon)+'</a>':E(r.telepon))+'</td><td>'+E(r.sumber)+'</td><td>'+E(r.kampanye||'—')+'</td><td>'+E(r.tipe_unit||'—')+'</td><td class="money">'+Number(r.budget).toLocaleString('id-ID',{maximumFractionDigits:2})+'</td><td>'+E(effective(r))+'</td><td>'+E(r.legacy_status||'—')+'</td><td>'+E(r.sales)+'</td><td class="'+(overdue?'late':'')+'">'+(effective(r)==='Akad'?'—':r.needs_followup_schedule?'Perlu dijadwalkan':date(r.next_followup))+(overdue?' · Terlambat':'')+'</td><td><div class="actions"><button class="iconbtn" data-edit="'+E(r.id)+'">Edit</button><button class="iconbtn" data-follow="'+E(r.id)+'">Follow-up</button><button class="iconbtn" data-journey="'+E(r.id)+'">Lanjutkan Proses</button></div></td></tr>';
+    return '<tr><td>'+E(code(r))+'</td><td>'+date(r.tanggal_masuk)+'</td><td><b>'+E(r.nama)+'</b></td><td>'+(phone(r.telepon)?'<a href="https://wa.me/'+phone(r.telepon)+'" target="_blank" rel="noopener">'+E(r.telepon)+'</a>':E(r.telepon))+'</td><td>'+E(r.sumber)+'</td><td>'+E(r.kampanye||'—')+'</td><td>'+E(r.tipe_unit||'—')+'</td><td class="money">'+Number(r.budget).toLocaleString('id-ID',{maximumFractionDigits:2})+'</td><td>'+E(effective(r))+'</td><td>'+E(r.legacy_status||'—')+'</td><td>'+E(r.sales)+'</td><td class="'+(overdue?'late':'')+'">'+(effective(r)==='Akad'?'—':r.needs_followup_schedule?'Perlu dijadwalkan':date(r.next_followup))+(overdue?' · Terlambat':'')+'</td><td><div class="actions"><button class="iconbtn" data-edit="'+E(r.id)+'">Edit</button><button class="iconbtn" data-follow="'+E(r.id)+'">Follow-up</button><button class="iconbtn" data-journey="'+E(r.id)+'">Lanjutkan Proses</button>'+((document.body.dataset.userRole==='admin')?'<button class="iconbtn danger" '+(deleteReady?'':'disabled title="Menunggu aktivasi database"')+' data-delete="'+E(r.id)+'">Hapus</button>':'')+'<button class="iconbtn mobile-lead-actions" data-lead-actions="'+E(r.id)+'" aria-label="Aksi '+E(r.nama)+'">⋯</button></div></td></tr>';
    }).join(''):'<tr><td colspan="13" class="empty">Belum ada leads yang sesuai filter. Pilih + Lead Baru untuk mulai.</td></tr>';
+   if(deleted)$('crm-body').querySelectorAll('tr').forEach((tr,i)=>{if(rows[i])tr.lastElementChild.innerHTML='<button class="iconbtn" data-restore="'+E(rows[i].id)+'">Pulihkan</button>';});
    $('crm-count').textContent=`${total} leads • halaman ${page+1} / ${Math.max(1,Math.ceil(total/50))}`;$('crm-prev').disabled=page===0;$('crm-next').disabled=(page+1)*50>=total;
   }catch(e){if(seq!==request)return;showError('crm-error',e);$('crm-body').innerHTML='<tr><td colspan="13" class="empty">Data belum dapat dimuat. Pilih Muat Ulang.</td></tr>';}
+ }
+ async function removeLead(id,restore=false){
+  if(busy||!deleteReady||document.body.dataset.userRole!=='admin')return;
+  const row=rows.find(r=>r.id===id);if(!row)return;
+  const message=restore?'Pulihkan '+row.nama+' ke daftar Leads?':'Hapus '+row.nama+' dari daftar aktif? Data dan riwayat tetap disimpan dan dapat dipulihkan melalui daftar Dihapus.';
+  if(!confirm(message))return;
+  busy=true;
+  try{const result=await sb.rpc('mmr_v2_set_lead_deleted',{p_id:id,p_deleted:!restore,p_updated_at:row.updated_at});if(result.error)throw result.error;document.dispatchEvent(new CustomEvent('mmr:lead-changed'));await load();}
+  catch(e){showError('crm-error',e);}finally{busy=false;}
+ }
+ function rowActions(id){
+  const row=rows.find(r=>r.id===id);if(!row)return;
+  const d=$('lead-actions-dialog');
+  d.innerHTML='<h2>'+E(row.nama)+'</h2><p class="hint">'+E(code(row))+' · '+E(effective(row))+'</p><p>'+E(row.telepon||'WhatsApp belum diisi')+' · '+E(row.sales)+'</p><div class="lead-action-list"><button class="btn primary" data-act="journey">Lanjutkan Proses</button><button class="btn secondary" data-act="follow">Catat Follow-up</button><button class="btn secondary" data-act="edit">Edit Lead</button>'+(phone(row.telepon)?'<a class="btn secondary" href="https://wa.me/'+phone(row.telepon)+'" target="_blank" rel="noopener">Buka WhatsApp</a>':'')+(document.body.dataset.userRole==='admin'?'<button class="btn danger" '+(deleteReady?'':'disabled title="Menunggu aktivasi database"')+' data-act="delete">Hapus Lead</button>':'')+'</div><div class="modal-actions"><button class="btn secondary" data-act="close">Tutup</button></div>';
+  d.onclick=e=>{const action=e.target.closest('[data-act]')?.dataset.act;if(!action)return;d.close();if(action==='journey')window.mmrJourney?.open(id);if(action==='follow')follow(id);if(action==='edit')edit(id);if(action==='delete')removeLead(id);};d.showModal();
  }
  function edit(id,preset={}){
   const r=rows.find(x=>x.id===id)||preset,editing=!!r.id;
@@ -93,15 +111,17 @@
   document.addEventListener('mmr:comment-lead',event=>{if(document.body.dataset.userRole!=='admin'||busy||$('crm-dialog').open)return;edit(null,event.detail);});
   document.addEventListener('mmr:instagram-lead',event=>{if(document.body.dataset.userRole!=='admin')return;edit(null,event.detail);});
   document.querySelector('.nav').insertAdjacentHTML('beforeend','<button data-page="leads">Leads & Follow-up</button>');
-  document.querySelector('.content').insertAdjacentHTML('beforeend',`<section class="page crm" id="page-leads"><div class="panel"><div class="filters list-filters"><div class="field"><label for="crm-search">CARI NAMA / WA / SALES</label><input id="crm-search" placeholder="Ketik pencarian..."></div><div class="field"><label for="crm-stage">STATUS</label><select id="crm-stage"><option value="">Semua status</option>${options(filterStages)}</select></div><div class="field"><label for="crm-due">FOLLOW-UP</label><select id="crm-due"><option value="">Semua jadwal</option><option value="late">Terlambat</option><option value="today">Hari ini</option><option value="pending">Perlu dijadwalkan</option></select></div><button id="crm-reload" class="btn secondary">Muat Ulang</button><button id="crm-add" class="btn primary toolbar-create">+ Lead Baru</button></div><div id="crm-error" class="error" role="alert" hidden></div><div class="table-wrap"><table><thead><tr>${['ID','Tanggal Masuk','Nama','WhatsApp','Sumber','Kampanye','Tipe Unit','Budget','Status','Status Lama','Sales','Follow-up','Aksi'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id="crm-body"></tbody></table></div><div class="pager"><span id="crm-count"></span><div class="actions"><button id="crm-prev" class="btn secondary">Sebelumnya</button><button id="crm-next" class="btn secondary">Berikutnya</button></div></div></div></section>`);
+  document.querySelector('.content').insertAdjacentHTML('beforeend',`<section class="page crm" id="page-leads"><div class="panel"><div class="filters list-filters"><div class="field"><label for="crm-search">CARI NAMA / WA / SALES</label><input id="crm-search" placeholder="Ketik pencarian..."></div><div class="field"><label for="crm-stage">STATUS</label><select id="crm-stage"><option value="">Semua status</option>${options(filterStages)}</select></div><div class="field"><label for="crm-deleted">DAFTAR</label><select id="crm-deleted"><option value="active">Leads Aktif</option><option value="deleted">Dihapus (Administrator)</option></select></div><div class="field"><label for="crm-due">FOLLOW-UP</label><select id="crm-due"><option value="">Semua jadwal</option><option value="late">Terlambat</option><option value="today">Hari ini</option><option value="pending">Perlu dijadwalkan</option></select></div><button id="crm-reload" class="btn secondary">Muat Ulang</button><button id="crm-add" class="btn primary toolbar-create">+ Lead Baru</button></div><p id="crm-delete-note" class="hint" hidden>Hapus dan Pulihkan menunggu aktivasi database.</p><div id="crm-error" class="error" role="alert" hidden></div><div class="table-wrap"><table><thead><tr>${['ID','Tanggal Masuk','Nama','WhatsApp','Sumber','Kampanye','Tipe Unit','Budget','Status','Status Lama','Sales','Follow-up','Aksi'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id="crm-body"></tbody></table></div><div class="pager"><span id="crm-count"></span><div class="actions"><button id="crm-prev" class="btn secondary">Sebelumnya</button><button id="crm-next" class="btn secondary">Berikutnya</button></div></div></div></section>`);
+  document.body.insertAdjacentHTML('beforeend','<dialog class="crm-dialog" id="lead-actions-dialog" aria-label="Aksi konsumen"></dialog>');
   document.body.insertAdjacentHTML('beforeend','<dialog class="crm-dialog" id="crm-dialog" aria-label="Form Leads dan Follow-up"></dialog>');
   $('crm-dialog').addEventListener('click',e=>{if(e.target.closest('[data-close]')&&!busy)$('crm-dialog').close();});$('crm-dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+  $('crm-deleted').onchange=()=>{deleted=$('crm-deleted').value==='deleted'&&document.body.dataset.userRole==='admin';page=0;load();};
   $('crm-add').onclick=()=>edit(null);$('crm-reload').onclick=()=>load();$('crm-prev').onclick=()=>{if(page>0){page--;load();}};$('crm-next').onclick=()=>{if((page+1)*50<total){page++;load();}};
   $('crm-search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=0;load();},300);};['crm-stage','crm-due'].forEach(id=>$(id).onchange=()=>{page=0;load();});
-  $('crm-body').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.edit)edit(b.dataset.edit);if(b?.dataset.follow)follow(b.dataset.follow);if(b?.dataset.journey)window.mmrJourney?.open(b.dataset.journey);};
+  $('crm-body').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.leadActions)rowActions(b.dataset.leadActions);if(b?.dataset.delete)removeLead(b.dataset.delete);if(b?.dataset.restore)removeLead(b.dataset.restore,true);if(b?.dataset.edit)edit(b.dataset.edit);if(b?.dataset.follow)follow(b.dataset.follow);if(b?.dataset.journey)window.mmrJourney?.open(b.dataset.journey);};
   document.addEventListener('mmr:lead-changed',()=>{if($('page-leads').classList.contains('active'))load();});
-  document.addEventListener('mmr:navigate',e=>{if(e.detail==='leads'){page=0;load();}});
-  sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){request++;rows=[];userId=null;$('crm-body').innerHTML='';$('crm-count').textContent='';$('crm-dialog').close();}else if(event==='SIGNED_IN'&&$('page-leads').classList.contains('active'))setTimeout(load,0);});
+  document.addEventListener('mmr:navigate',e=>{if(e.detail==='leads'){checkDeleteReady().then(()=>load());$('crm-deleted').closest('.field').hidden=document.body.dataset.userRole!=='admin';page=0;}});
+  sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){readiness++;deleteReady=false;deleted=false;$('crm-deleted').value='active';request++;rows=[];userId=null;$('crm-body').innerHTML='';$('crm-count').textContent='';$('crm-dialog').close();}else if(event==='SIGNED_IN'&&$('page-leads').classList.contains('active'))setTimeout(load,0);});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

@@ -31,6 +31,7 @@ test('isolated database: pipeline mutations and role boundaries',async t=>{
  for(const g of schema.grants)await db.exec('grant '+g.privilege_type+' on public.'+q(g.table_name)+' to '+q(g.grantee));
  for(const g of schema.column_grants)await db.exec('grant '+g.privilege_type+' ('+q(g.attname)+') on public.'+q(g.relname)+' to '+q(g.rolname));
  await db.exec('grant usage,select on all sequences in schema public to authenticated,service_role');
+ for(const file of ['lead-recycle-bin.sql','lead-recycle-views.sql'])await db.exec(fs.readFileSync(new URL('../db/revisions/'+file,pathToFileURL(__filename)),'utf8'));
  const users={admin:randomUUID(),marketing:randomUUID(),inactive:randomUUID(),unknown:randomUUID()};
  for(const [role,id] of Object.entries(users)){await db.query('insert into auth.users(id) values($1)',[id]);if(role!=='unknown')await db.query('insert into profiles(id,role,active,full_name,email) values($1,$2,$3,$4,$5)',[id,role==='admin'?'admin':'marketing',role!=='inactive','Synthetic '+role,role+'@example.invalid']);}
  const ids={lead:randomUUID(),other:randomUUID(),book:randomUUID()};
@@ -62,6 +63,22 @@ test('isolated database: pipeline mutations and role boundaries',async t=>{
  await t.test('browser role cannot delete lead history',()=>actor('marketing',()=>assert.rejects(db.query('delete from mmr_v2_leads where id=$1',[ids.lead]),/permission denied/)));
  await t.test('active booking prevents direct lead cancellation',()=>actor('marketing',async()=>{await visit();await booking();await assert.rejects(db.query("update mmr_v2_leads set status='Batal' where id=$1",[ids.lead]),/Status closing/);}));
  await t.test('follow-up is closed after akad',()=>actor('marketing',async()=>{await visit();await booking();const {rows:[b]}=await db.query('select id from mmr_v2_bookings where lead_id=$1',[ids.lead]);await db.query("insert into mmr_v2_akad(booking_id,tanggal,nomor_referensi,created_by) values($1,'2026-12-04','SYNTHETIC-END',auth.uid())",[b.id]);await assert.rejects(db.query("insert into mmr_v2_followups(lead_id,tanggal,metode,hasil,next_followup,created_by) values($1,'2026-12-05','WhatsApp','Should fail','2026-12-06',auth.uid())",[ids.lead]),/akad|Akad/);}));
+ await t.test('admin deletion preserves row and history, excludes dashboard leads, and restores',()=>actor('admin',async()=>{
+  await visit();const version=(await db.query('select updated_at from mmr_v2_leads where id=$1',[ids.lead])).rows[0].updated_at;
+  await db.query('select mmr_v2_set_lead_deleted($1,true,$2)',[ids.lead,version]);
+  assert.equal((await db.query('select count(*)::int n from mmr_v2_leads')).rows[0].n,2);
+  assert.equal((await db.query('select count(*)::int n from mmr_v2_pipeline')).rows[0].n,1);
+  assert.equal((await db.query('select count(*)::int n from mmr_v2_visits')).rows[0].n,1);
+  assert.equal((await db.query('select count(*)::int n from mmr_v2_deleted_leads')).rows[0].n,1);
+  const dashboard=(await db.query("select mmr_v2_dashboard('2026-12-01','2026-12-31') d")).rows[0].d;assert.equal(dashboard.kpi.leads,1);assert.equal(dashboard.weeks[0].leads,1);
+  await db.query('select mmr_v2_set_lead_deleted($1,false,$2)',[ids.lead,version]);assert.equal((await db.query('select count(*)::int n from mmr_v2_pipeline')).rows[0].n,2);
+ }));
+ await t.test('marketing cannot delete through RPC',()=>actor('marketing',()=>assert.rejects(db.query('select mmr_v2_set_lead_deleted($1,true,now())',[ids.lead]),/Administrator/)));
+ await t.test('marketing cannot bypass deletion RPC with direct insert',()=>actor('marketing',()=>assert.rejects(db.query('insert into mmr_v2_lead_deletions(lead_id,deleted_at) values($1,now())',[ids.lead]),/Administrator|row-level/)));
+ await t.test('inactive users cannot delete',()=>actor('inactive',()=>assert.rejects(db.query('select mmr_v2_set_lead_deleted($1,true,now())',[ids.lead]),/Administrator/)));
+ await t.test('stale deletion cannot hide changed data',()=>actor('admin',()=>assert.rejects(db.query("select mmr_v2_set_lead_deleted($1,true,'2000-01-01')",[ids.lead]),/Data berubah/)));
+ await t.test('active booking protects lead from deletion',()=>actor('admin',async()=>{await visit();await booking();const version=(await db.query('select updated_at from mmr_v2_leads where id=$1',[ids.lead])).rows[0].updated_at;await assert.rejects(db.query('select mmr_v2_set_lead_deleted($1,true,$2)',[ids.lead,version]),/booking aktif/);}));
+ await t.test('deleted lead cannot receive new follow-up',()=>actor('admin',async()=>{const version=(await db.query('select updated_at from mmr_v2_leads where id=$1',[ids.lead])).rows[0].updated_at;await db.query('select mmr_v2_set_lead_deleted($1,true,$2)',[ids.lead,version]);await assert.rejects(db.query("insert into mmr_v2_followups(lead_id,tanggal,metode,hasil,next_followup,created_by) values($1,'2026-12-02','WhatsApp','Test','2026-12-03',auth.uid())",[ids.lead]),/Pulihkan/);}));
  await t.test('all synthetic transactions roll back',async()=>{assert.equal((await db.query('select * from mmr_v2_leads')).rows.length,2);assert.equal((await db.query('select * from mmr_v2_bookings')).rows.length,0);assert.equal((await db.query('select * from mmr_v2_akad')).rows.length,0);});
  // Audit observation, not a security pass: reproduce existing auto-provisioning.
  // This insert is local only and models a user after Auth verifies their email.

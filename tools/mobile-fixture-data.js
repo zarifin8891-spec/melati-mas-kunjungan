@@ -5,6 +5,7 @@ const demoSources=[['TikTok',36],['Rekan/Saudara',13],['Instagram',6],['Belum di
 const demoData={kpi:{leads:61,visits:61,booking:5,akad:0,surveyed:61,biaya:2500000,cpl:40983,overdue:3,pending_schedule:60,batal:1,baru:0},sources:demoSources,payments:[['KPR',4],['Cash Keras',1]],statuses:[['Sudah survei',55],['Booking (riwayat)',5],['Batal',1]],sales:[{sales:'Sales Contoh',leads:58,visits:58,booking:4,akad:0,overdue:3}],objections:[{label:'Harga',n:5}],interests:[{label:'Tinggi',n:12}],social:[],weeks:[]};
 let rpcCount=0;
 const sb={auth:{getSession:async()=>({data:{session:{user:demoUser,access_token:'synthetic-not-a-token'}}}),getUser:async()=>({data:{user:demoUser}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({})},rpc:async name=>{
+ if(name==='mmr_v2_set_lead_deleted')return{error:{message:'Mode uji visual: tidak ada data yang disimpan.'}};
  if(name==='mmr_v2_period_bounds')return{data:{from:'2026-09-07',to:'2026-12-01'}};
  const start=rpcCount++%2?8:0;return{data:{...demoData,weeks:Array.from({length:8},(_,i)=>({minggu:new Date(Date.UTC(2026,8,7+(start+i)*7)).toISOString().slice(0,10),leads:[2,4,3,7,6,4,8,3,5,6,2,9,4,8,2,6][start+i],visits:[1,2,3,4,2,4,5,2,3,4,1,6,2,3,1,4][start+i]}))}};
 },from(table){let single=false,denied=false;
