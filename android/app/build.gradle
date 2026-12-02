@@ -6,4 +6,8 @@ android {
  defaultConfig { applicationId 'id.melatimas.crm'; minSdk 23; targetSdk 35; versionCode 20000; versionName '2.0.0' }
  buildTypes { release { minifyEnabled false } }
 }
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }
+dependencies {
+ implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+ implementation 'androidx.browser:browser:1.8.0'
+}
+
