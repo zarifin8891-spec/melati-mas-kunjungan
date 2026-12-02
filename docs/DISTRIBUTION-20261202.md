@@ -9,3 +9,21 @@ APK adalah Trusted Web Activity yang menjalankan CRM di browser Android, bukan p
 Tautan singkat melatimas-crm.vercel.app tetap mengarah ke host canonical yang digunakan Meta. Sebelum distribusi publik, hosting-provider authentication harus mengizinkan penerima membuka halaman login CRM tanpa akun Vercel. Pengaturan CRM login, role dan database tidak perlu diubah.
 
 Batas validasi: build, lint, manifest, ikon dan signature diverifikasi; instalasi pada Android/iPhone fisik belum diuji. Belum merge frontend ke main.
+
+
+## Verifikasi distribusi publik
+
+Perubahan SSO untuk seluruh proyek sempat ditolak auto-review karena cakupan terlalu luas. Tidak diterapkan ulang. Alternatif yang lebih sempit berhasil: alias-protection-override hanya pada melatimas-crm.vercel.app dan host canonical CRM. SSO proyek tetap aktif untuk deployment lainnya. Tidak ada token bypass dimasukkan ke APK atau link distribusi.
+
+Pengujian HTTP tanpa cookie/akun Vercel berhasil:
+- Link singkat root dan install.html → HTTP 200, konten CRM, tanpa halaman login Vercel.
+- APK → HTTP 200, MIME application/vnd.android.package-archive, 986853 byte, checksum sesuai file yang ditandatangani.
+- Asset Links canonical → HTTP 200, JSON id.melatimas.crm / fingerprint sertifikat yang benar.
+- API Meta tanpa JWT → HTTP 401 login_required.
+- Build Android ulang dan lint pada commit 38ebc533 berhasil (workflow 46803675622); suite aplikasi + database berhasil (46803675528).
+
+Link distribusi: https://melatimas-crm.vercel.app/install.html
+Link aplikasi: https://melatimas-crm.vercel.app/
+APK: https://melatimas-crm.vercel.app/downloads/MelatiMasCRM-2.0.0.apk
+
+Keystore privat dicadangkan untuk pemilik, tidak ada dalam repository publik atau artefak CI. Penggabungan ke main belum dilakukan. Web app yang didistribusikan mengikuti alias branch canonical yang sudah digunakan pengguna.
