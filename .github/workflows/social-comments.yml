@@ -1,0 +1,25 @@
+name: Social comments and Meta regression
+on:
+  push:
+    branches: [feature/v2-crm-development-20261029]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  social-comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.mjs
+      - run: node --check crm-history.js && node --check crm-messages.js && node --check crm-mobile.js && node --check crm-comments.js && node --check crm-social-origin.js && node --check crm-v2.js && node --check crm-accessibility.js && node --check crm-meta.js && node --check sw.js
+      - name: Install isolated PostgreSQL test dependency
+        run: npm install --prefix "$RUNNER_TEMP/mmr-db-audit" --ignore-scripts --no-audit --no-fund --no-package-lock @electric-sql/pglite@0.6.1
+      - name: Test database mutations and role boundaries without Supabase
+        env:
+          MMR_PGLITE_MODULE: ${{ runner.temp }}/mmr-db-audit/node_modules/@electric-sql/pglite/dist/index.js
+        run: node --test tests/database-isolated.cjs

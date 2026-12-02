@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'id.melatimas.crm'
+ compileSdk 35
+ buildToolsVersion '35.0.0'
+ defaultConfig { applicationId 'id.melatimas.crm'; minSdk 23; targetSdk 35; versionCode 20000; versionName '2.0.0' }
+ buildTypes { release { minifyEnabled false } }
+}
+dependencies {
+ implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+ implementation 'androidx.browser:browser:1.8.0'
+}
+

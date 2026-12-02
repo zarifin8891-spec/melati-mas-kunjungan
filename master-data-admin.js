@@ -34,7 +34,9 @@
     const panel=document.createElement('div'); panel.id='masterDataPanel'; panel.className='panel master-panel';
     panel.innerHTML=`<div class="panel-head"><div><h2 style="margin:0;font-size:15px">Master Data</h2><small style="color:#667085">Daftar pilihan yang digunakan pada form kunjungan</small></div><button class="btn primary" id="addMasterBtn">+ Tambah Master Data</button></div><div class="master-tabs" id="masterTabs"></div><div class="master-list" id="masterList"></div>`;
     const users=document.getElementById('managedUsersPanel');
-    if(users && users.parentNode===settings) users.insertAdjacentElement('afterend',panel); else settings.insertBefore(panel,settings.firstElementChild);
+    const appearance=document.getElementById('appearance-settings');
+    const anchor=appearance?.parentNode===settings?appearance:users;
+    if(anchor?.parentNode===settings)anchor.insertAdjacentElement('afterend',panel);else settings.insertBefore(panel,settings.firstElementChild);
 
     const modal=document.createElement('div'); modal.id='masterDataModal'; modal.className='master-modal';
     modal.innerHTML=`<div class="master-box"><h3 id="masterModalTitle">Tambah Master Data</h3><form id="masterForm" class="master-grid"><div><label>KATEGORI</label><select id="masterCategory"></select></div><div><label>NILAI</label><input id="masterValue" required maxlength="120"></div><div><label>URUTAN</label><input id="masterSort" type="number" min="0" value="0"></div><div><label>STATUS</label><select id="masterActive"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div><div class="master-modal-actions"><button type="button" class="master-cancel" id="masterCancel">Batal</button><button type="submit" class="master-save">Simpan</button></div></form></div>`;
@@ -82,13 +84,13 @@
   async function editRow(id){ const rows=await loadRows(document.getElementById('masterCategory').value); const row=rows.find(x=>x.id===id); if(row) openModal(row); }
   async function toggleRow(id,active){
     const rows=await loadRows(document.getElementById('masterCategory').value); const row=rows.find(x=>x.id===id); if(!row) return;
-    if(!confirm(`${active?'Aktifkan':'Nonaktifkan'} "${row.value}"?`)) return;
+    if(!await window.mmrMessage.ask(`${active?'Aktifkan':'Nonaktifkan'} "${row.value}"?`)) return;
     const {error}=await sb.from('master_data').update({active}).eq('id',id); if(error){window.msg?.(error.message,true);return;}
     await renderList(); if(typeof loadOnlineData==='function') await loadOnlineData(); if(typeof populateForm==='function') populateForm(); if(typeof populateFilters==='function') populateFilters();
   }
   async function deleteRow(id){
     const rows=await loadRows(document.getElementById('masterCategory').value); const row=rows.find(x=>x.id===id); if(!row) return;
-    if(!confirm(`Hapus master data "${row.value}" secara permanen?`)) return;
+    if(!await window.mmrMessage.ask(`Hapus master data "${row.value}" secara permanen?`)) return;
     const {error}=await sb.from('master_data').delete().eq('id',id); if(error){window.msg?.(error.message,true);return;}
     await renderList(); if(typeof loadOnlineData==='function') await loadOnlineData(); if(typeof populateForm==='function') populateForm(); if(typeof populateFilters==='function') populateFilters();
   }
@@ -103,7 +105,7 @@
       const rows=await loadRows(cat.value);
       if(!rows.length){list.innerHTML='<div class="master-empty">Belum ada data pada kategori ini.</div>'; return;}
       list.innerHTML=rows.map(r=>`<div class="master-item ${r.active?'':'off'}"><div class="master-item-main"><b>${escHtml(r.value)}</b><small>Urutan ${Number(r.sort_order)||0} • ${r.active?'Aktif':'Nonaktif'}</small></div><div class="master-actions"><button onclick="window.__editMaster(${r.id})">Edit</button><button onclick="window.__toggleMaster(${r.id},${!r.active})">${r.active?'Nonaktifkan':'Aktifkan'}</button><button class="danger" onclick="window.__deleteMaster(${r.id})">Hapus</button></div></div>`).join('');
-    }catch(err){list.innerHTML=`<div class="master-empty">Gagal memuat master data: ${escHtml(err.message)}</div>`;}
+    }catch(err){window.msg?.(err.message,true);list.innerHTML=`<div class="master-empty">Gagal memuat master data: ${escHtml(err.message)}</div>`;}
   }
 
   window.__editMaster=editRow; window.__toggleMaster=toggleRow; window.__deleteMaster=deleteRow;

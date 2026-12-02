@@ -26,18 +26,6 @@
     const settingBtn = document.querySelector('.nav button[data-page="settings"]');
     if (settingBtn) settingBtn.style.display = role === 'admin' ? '' : 'none';
 
-    const brandText = document.querySelector('.sidebar .brand > div');
-    if (brandText) {
-      let badge = document.getElementById('roleBadge');
-      if (!badge) {
-        badge = document.createElement('span');
-        badge.id = 'roleBadge';
-        badge.style.cssText = 'display:inline-block;margin-top:5px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#d9eee9;font-size:10px;font-weight:700';
-        brandText.appendChild(badge);
-      }
-      badge.textContent = label;
-    }
-
     const managedPanel = document.getElementById('managedUsersPanel');
     const managedModal = document.getElementById('managedUserModal');
     if (role !== 'admin') {

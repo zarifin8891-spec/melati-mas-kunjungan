@@ -1,5 +1,7 @@
 (() => {
   function safeGo(page) {
+    if(page==='dashboard')page='crm-dashboard';
+    if(page==='kunjungan')page='crm-visits';
     try {
       const target = document.getElementById('page-' + page);
       if (!target) return;
@@ -13,7 +15,7 @@
 
       const title = document.getElementById('pageTitle');
       if (title) {
-        title.textContent = page === 'dashboard' ? 'Dashboard' : page === 'kunjungan' ? 'Data Kunjungan' : 'Setting';
+        title.textContent = page === 'crm-dashboard' ? 'Dashboard' : page === 'social' ? 'Media Sosial' : page === 'crm-visits' ? 'Kunjungan' : page === 'crm-bookings' ? 'Booking & Akad' : page === 'leads' ? 'Leads & Follow-up' : page === 'dashboard' ? 'Dashboard' : page === 'kunjungan' ? 'Data Kunjungan' : 'Pengaturan';
       }
 
       if (page === 'dashboard' && typeof window.renderDashboard === 'function') window.renderDashboard();
@@ -22,6 +24,7 @@
 
       if (typeof window.toggleMobileMenu === 'function') window.toggleMobileMenu(false);
       window.__navFixLastPage = page;
+      document.dispatchEvent(new CustomEvent('mmr:navigate', {detail: page}));
     } catch (error) {
       console.error('Navigation error:', error);
     }
@@ -79,3 +82,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
 })();
+

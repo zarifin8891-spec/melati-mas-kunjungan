@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.melatimas.crm",
+      "sha256_cert_fingerprints": [
+        "81:AE:AB:AB:7E:00:1C:FD:F2:A4:5B:CC:AB:0A:5E:CA:85:0B:BD:58:F8:C3:C4:F0:0B:3F:83:57:EF:25:D2:60"
+      ]
+    }
+  }
+]

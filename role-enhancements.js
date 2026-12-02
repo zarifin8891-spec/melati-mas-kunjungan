@@ -37,16 +37,6 @@
     const settingBtn = document.querySelector('.nav button[data-page="settings"]');
     if (settingBtn) settingBtn.style.display = profile.role === 'admin' ? '' : 'none';
 
-    const brand = document.querySelector('.sidebar .brand');
-    if (brand && !document.getElementById('roleBadge')) {
-      const badge = document.createElement('span');
-      badge.id = 'roleBadge';
-      badge.textContent = roleLabel(profile.role);
-      badge.style.cssText = 'display:inline-block;margin-top:5px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#d9eee9;font-size:10px;font-weight:700';
-      const text = brand.querySelector('div');
-      if (text) text.appendChild(badge);
-    }
-
     if (profile.role === 'admin') addUserManagement();
   }
 
@@ -70,7 +60,7 @@
   }
 
   function userRow(u) {
-    return '<tr><td><b>' + esc(u.full_name || '(Tanpa nama)') + '</b><br><span style="color:#667085">' + esc(u.email || '-') + '</span></td><td><span class="user-pill ' + esc(u.role) + '">' + roleLabel(u.role) + '</span></td><td><span class="user-pill ' + (u.active ? 'on' : 'off') + '">' + (u.active ? 'Aktif' : 'Nonaktif') + '</span></td><td><div class="user-actions"><button onclick="window.__editManagedUser(\'' + u.id + '\')">Edit</button><button onclick="window.__resetManagedUser(\'' + u.id + '\')">Reset Password</button><button onclick="window.__toggleManagedUser(\'' + u.id + '\',' + (!u.active) + ')">' + (u.active ? 'Nonaktifkan' : 'Aktifkan') + '</button><button class="danger" onclick="window.__deleteManagedUser(\'' + u.id + '\')">Hapus</button></div></td></tr>';
+    return '<tr><td><b>' + esc(u.full_name || '(Tanpa nama)') + '</b><br><span class="user-email">' + esc(u.email || '-') + '</span></td><td><span class="user-pill ' + esc(u.role) + '">' + roleLabel(u.role) + '</span></td><td><span class="user-pill ' + (u.active ? 'on' : 'off') + '">' + (u.active ? 'Aktif' : 'Nonaktif') + '</span></td><td><div class="user-actions"><button onclick="window.__editManagedUser(\'' + u.id + '\')">Edit</button><button onclick="window.__resetManagedUser(\'' + u.id + '\')">Reset Password</button><button onclick="window.__toggleManagedUser(\'' + u.id + '\',' + (!u.active) + ')">' + (u.active ? 'Nonaktifkan' : 'Aktifkan') + '</button><button class="danger" onclick="window.__deleteManagedUser(\'' + u.id + '\')">Hapus</button></div></td></tr>';
   }
 
   async function renderUsers() {
@@ -84,7 +74,7 @@
       if (count) count.textContent = users.length + ' pengguna';
       body.innerHTML = users.length ? users.map(userRow).join('') : '<tr><td colspan="4" class="user-empty">Belum ada pengguna.</td></tr>';
     } catch (e) {
-      body.innerHTML = '<tr><td colspan="4" class="user-empty">Gagal memuat pengguna: ' + esc(e.message) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="4" class="user-empty">Gagal memuat pengguna: ' + esc(e.message) + '</td></tr>';window.msg?.(e.message,true);
     }
   }
 
@@ -97,14 +87,14 @@
     document.getElementById('managedUserEmail').value = user?.email || '';
     document.getElementById('managedUserRole').value = user?.role || 'marketing';
     document.getElementById('managedUserActive').value = user?.active === false ? 'false' : 'true';
-    document.getElementById('managedUserPassword').value = '';
+    document.getElementById('managedUserPassword').value = '';window.mmrPasswords?.mask(document.getElementById('managedUserPassword'));
     document.getElementById('managedUserPasswordWrap').style.display = user ? 'none' : '';
     document.getElementById('managedUserEmail').disabled = !!user;
     document.getElementById('managedUserModalTitle').textContent = user ? 'Edit Pengguna' : 'Tambah Pengguna';
     modal.classList.add('show');
   }
 
-  function closeUserModal() { document.getElementById('managedUserModal')?.classList.remove('show'); }
+  function closeUserModal() { const input=document.getElementById('managedUserPassword');if(input){input.value='';window.mmrPasswords?.mask(input);}document.getElementById('managedUserModal')?.classList.remove('show'); }
 
   async function submitManagedUser(e) {
     e.preventDefault();
@@ -138,13 +128,13 @@
   }
   async function toggleManagedUser(id, active) {
     const users = await loadUsers(); const u = users.find(x => x.id === id); if (!u) return;
-    if (!confirm((active ? 'Aktifkan' : 'Nonaktifkan') + ' user ' + (u.email || '') + '?')) return;
+    if (!await window.mmrMessage.ask((active ? 'Aktifkan' : 'Nonaktifkan') + ' user ' + (u.email || '') + '?')) return;
     try { await callAdmin('update', { user_id: id, full_name: u.full_name || '', role: u.role, active }); await renderUsers(); }
     catch (e) { window.msg?.(e.message, true); }
   }
   async function resetManagedUser(id) {
     const users = await loadUsers(); const u = users.find(x => x.id === id); if (!u) return;
-    const password = prompt('Password baru untuk ' + (u.email || '') + ' (minimal 6 karakter):');
+    const password = await window.mmrMessage.input('Password baru untuk ' + (u.email || '') + ' (minimal 6 karakter).', {minLength:6});
     if (password === null) return;
     if (password.length < 6) { window.msg?.('Password minimal 6 karakter.', true); return; }
     try { await callAdmin('reset_password', { user_id: id, password }); window.msg?.('Password berhasil direset.', false); }
@@ -152,7 +142,7 @@
   }
   async function deleteManagedUser(id) {
     const users = await loadUsers(); const u = users.find(x => x.id === id); if (!u) return;
-    if (!confirm('Hapus permanen user ' + (u.email || '') + '? Tindakan ini tidak dapat dibatalkan.')) return;
+    if (!await window.mmrMessage.ask('Hapus permanen user ' + (u.email || '') + '? Tindakan ini tidak dapat dibatalkan.')) return;
     try { await callAdmin('delete', { user_id: id }); await renderUsers(); window.msg?.('User berhasil dihapus.', false); }
     catch (e) { window.msg?.(e.message, true); }
   }
@@ -167,6 +157,8 @@
     panel.className = 'panel user-panel';
     panel.innerHTML = '<div class="user-toolbar"><div><h2 style="margin:0;font-size:15px">Pengguna Aplikasi</h2><small id="managedUsersCount" style="color:#667085">Memuat...</small></div><button class="btn primary" id="addManagedUserBtn">+ Tambah Pengguna</button></div><div class="user-table-wrap"><table class="user-table"><thead><tr><th>Pengguna</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="managedUsersBody"></tbody></table></div>';
     settingsPage.insertBefore(panel, settingsPage.firstElementChild);
+    const appearance=document.getElementById('appearance-settings');
+    if(appearance?.parentNode===settingsPage)panel.insertAdjacentElement('afterend',appearance);
 
     const modal = document.createElement('div');
     modal.id = 'managedUserModal';
