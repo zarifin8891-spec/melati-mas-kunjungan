@@ -1,0 +1,5 @@
+<resources>
+ <string name="app_name">Melati Mas CRM</string>
+ <color name="brand">#1F4E79</color><color name="surface">#111720</color>
+ <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://melatimasleads-git-feature-v2-crm-devel-7b8c22-zarifin8891-spec.vercel.app\"}}]</string>
+</resources>
