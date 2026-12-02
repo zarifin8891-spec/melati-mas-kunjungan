@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.mjs
-      - run: node --check crm-mobile.js && node --check crm-comments.js && node --check crm-social-origin.js && node --check crm-v2.js && node --check crm-accessibility.js && node --check crm-meta.js && node --check sw.js
+      - run: node --check crm-messages.js && node --check crm-mobile.js && node --check crm-comments.js && node --check crm-social-origin.js && node --check crm-v2.js && node --check crm-accessibility.js && node --check crm-meta.js && node --check sw.js
       - name: Install isolated PostgreSQL test dependency
         run: npm install --prefix "$RUNNER_TEMP/mmr-db-audit" --ignore-scripts --no-audit --no-fund --no-package-lock @electric-sql/pglite@0.6.1
       - name: Test database mutations and role boundaries without Supabase

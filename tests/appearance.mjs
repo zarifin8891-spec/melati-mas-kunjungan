@@ -14,10 +14,11 @@ function fixture(initial,blocked=false){
  }
  const settings=new El();
  const document={documentElement:{dataset:{}},readyState:'complete',getElementById:()=>settings,createElement:()=>new El(),addEventListener:(n,fn)=>handlers[n]=fn};
+ const messages=[];
  const localStorage={getItem:()=>stored.value,setItem:(k,v)=>{if(blocked)throw Error('denied');stored.value=v;}};
- new Function('document','window','localStorage',source)(document,{addEventListener:(n,fn)=>handlers[n]=fn},localStorage);
+ new Function('document','window','localStorage',source)(document,{addEventListener:(n,fn)=>handlers[n]=fn,mmrMessage:{show:(text,options)=>messages.push({text,options})}},localStorage);
  const panel=settings.children[0],fieldset=selectors.fieldset,radios=fieldset.querySelectorAll();
- return {document,handlers,stored,radios,selectors,panel};
+ return {document,handlers,stored,radios,selectors,panel,messages};
 }
 const f=fixture('navy'),root=f.document.documentElement;
 assert(root.dataset.mmrColor==='navy','Default is navy');
@@ -32,6 +33,7 @@ f.handlers['mmr:navigate']({detail:'leads'});assert(root.dataset.mmrColor==='pur
 f.handlers.storage({key:'mmr.appearance.v1',newValue:'maroon'});assert(root.dataset.mmrColor==='maroon','Other tab preference applies');
 const denied=fixture('navy',true);denied.radios[1].handlers.change();denied.selectors.form.onsubmit({preventDefault(){}});
 assert(denied.stored.value==='navy'&&denied.selectors['[role="status"]'].textContent.includes('tidak mengizinkan'),'Storage failure is explicit');
+assert(denied.messages.length===1&&denied.messages[0].options.tone==='error','Storage failure also uses the shared error modal');
 assert(fixture('<script>').document.documentElement.dataset.mmrColor==='navy','Invalid stored values are ignored');
 return 'Appearance interactions passed: preview, cancel, save, restore, reset, navigation, tab sync, storage failure, validation.';
 

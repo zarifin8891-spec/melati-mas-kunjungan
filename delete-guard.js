@@ -23,7 +23,7 @@
 
   async function handleDeleteClick(event) {
     const button = event.target.closest('button.iconbtn');
-    if (!button) return;
+    if (!button || !/deleteVisit\(/.test(button.getAttribute('onclick') || '')) return;
     const text = (button.textContent || '').trim().toLowerCase();
     if (text !== 'hapus') return;
 
@@ -34,11 +34,11 @@
     try {
       const access = await getAccess();
       if (!access.loggedIn) {
-        alert('Sesi login tidak ditemukan. Silakan login kembali.');
+        window.mmrMessage.error('Sesi login tidak ditemukan. Silakan login kembali.');
         return;
       }
       if (!access.admin) {
-        alert(MESSAGE);
+        window.mmrMessage.error(MESSAGE);
         return;
       }
 
@@ -46,7 +46,7 @@
       const match = onclick.match(/deleteVisit\(['"]([^'"]+)['"]\)/);
       const id = match?.[1];
       if (!id) {
-        alert('ID data kunjungan tidak ditemukan.');
+        window.mmrMessage.error('ID data kunjungan tidak ditemukan.');
         return;
       }
 
@@ -56,7 +56,7 @@
       }
     } catch (error) {
       console.error('Delete guard error:', error);
-      alert(friendly(error));
+      window.mmrMessage.error(friendly(error));
     }
   }
 

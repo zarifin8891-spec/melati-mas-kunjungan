@@ -18,7 +18,7 @@
   b.onclick=async()=>{
    if(busy)return;
    busy=true;b.disabled=true;
-   try{await callback();}catch(error){status.textContent=error.name==='TimeoutError'?'Permintaan terlalu lama. Coba muat ulang Inbox.':error.message;}
+   try{await callback();}catch(error){status.textContent=error.name==='TimeoutError'?'Permintaan terlalu lama. Coba muat ulang Inbox.':error.message;window.mmrMessage.show(status.textContent,{tone:'error'});}
    finally{busy=false;if(b.isConnected)b.disabled=false;}
   };return b;
  }

@@ -44,7 +44,7 @@
   form.onsubmit=event=>{
    event.preventDefault();
    try{localStorage.setItem(KEY,active);saved=active;refresh('Warna berhasil disimpan di browser ini.');}
-   catch{refresh('Browser tidak mengizinkan penyimpanan. Warna hanya berlaku sementara pada halaman ini.');}
+   catch{const message='Browser tidak mengizinkan penyimpanan. Warna hanya berlaku sementara pada halaman ini.';refresh(message);window.mmrMessage.show(message,{tone:'error'});}
   };
   const users=document.getElementById('managedUsersPanel');
   if(users?.parentNode===settings)users.insertAdjacentElement('afterend',panel);else settings.prepend(panel);

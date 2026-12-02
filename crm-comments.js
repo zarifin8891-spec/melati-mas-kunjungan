@@ -5,7 +5,7 @@
  function el(tag,value,parent){const e=document.createElement(tag);if(value!==null)e.textContent=value;if(parent)parent.append(e);return e;}
  function button(label,callback,parent){const b=el('button',label,parent);b.type='button';b.className='btn secondary';b.onclick=()=>run(callback);return b;}
  async function run(work){if(busy)return;busy=true;host.setAttribute('aria-busy','true');host.querySelectorAll('button,select,input').forEach(e=>e.disabled=true);
-  try{await work();}catch(e){status.textContent=e.name==='TimeoutError'?'Permintaan terlalu lama. Coba lagi.':e.message;}
+  try{await work();}catch(e){status.textContent=e.name==='TimeoutError'?'Permintaan terlalu lama. Coba lagi.':e.message;window.mmrMessage.show(status.textContent,{tone:'error'});}
   finally{busy=false;host.removeAttribute('aria-busy');host.querySelectorAll('button,select,input').forEach(e=>e.disabled=false);sync();}
  }
  function sync(){posts.disabled=!postRows.length;host.querySelector('[data-posts-more]').hidden=!nextPosts;host.querySelector('[data-comments-more]').hidden=!nextComments;}

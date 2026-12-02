@@ -74,7 +74,7 @@
       if (count) count.textContent = users.length + ' pengguna';
       body.innerHTML = users.length ? users.map(userRow).join('') : '<tr><td colspan="4" class="user-empty">Belum ada pengguna.</td></tr>';
     } catch (e) {
-      body.innerHTML = '<tr><td colspan="4" class="user-empty">Gagal memuat pengguna: ' + esc(e.message) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="4" class="user-empty">Gagal memuat pengguna: ' + esc(e.message) + '</td></tr>';window.msg?.(e.message,true);
     }
   }
 
@@ -128,13 +128,13 @@
   }
   async function toggleManagedUser(id, active) {
     const users = await loadUsers(); const u = users.find(x => x.id === id); if (!u) return;
-    if (!confirm((active ? 'Aktifkan' : 'Nonaktifkan') + ' user ' + (u.email || '') + '?')) return;
+    if (!await window.mmrMessage.ask((active ? 'Aktifkan' : 'Nonaktifkan') + ' user ' + (u.email || '') + '?')) return;
     try { await callAdmin('update', { user_id: id, full_name: u.full_name || '', role: u.role, active }); await renderUsers(); }
     catch (e) { window.msg?.(e.message, true); }
   }
   async function resetManagedUser(id) {
     const users = await loadUsers(); const u = users.find(x => x.id === id); if (!u) return;
-    const password = prompt('Password baru untuk ' + (u.email || '') + ' (minimal 6 karakter):');
+    const password = await window.mmrMessage.input('Password baru untuk ' + (u.email || '') + ' (minimal 6 karakter).', {minLength:6});
     if (password === null) return;
     if (password.length < 6) { window.msg?.('Password minimal 6 karakter.', true); return; }
     try { await callAdmin('reset_password', { user_id: id, password }); window.msg?.('Password berhasil direset.', false); }
@@ -142,7 +142,7 @@
   }
   async function deleteManagedUser(id) {
     const users = await loadUsers(); const u = users.find(x => x.id === id); if (!u) return;
-    if (!confirm('Hapus permanen user ' + (u.email || '') + '? Tindakan ini tidak dapat dibatalkan.')) return;
+    if (!await window.mmrMessage.ask('Hapus permanen user ' + (u.email || '') + '? Tindakan ini tidak dapat dibatalkan.')) return;
     try { await callAdmin('delete', { user_id: id }); await renderUsers(); window.msg?.('User berhasil dihapus.', false); }
     catch (e) { window.msg?.(e.message, true); }
   }

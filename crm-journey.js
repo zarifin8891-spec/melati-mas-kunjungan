@@ -62,7 +62,7 @@
       const auth=await sb.auth.getUser();if(auth.error||!auth.data.user)throw Error('Sesi berakhir. Masuk kembali.');const p=Object.fromEntries(new FormData(f));for(const k of Object.keys(p))p[k]=p[k].trim();
       if(p.next_followup&&p.tanggal&&p.next_followup<p.tanggal)throw Error('Follow-up berikutnya tidak boleh mendahului tanggal transaksi.');
       let result;
-      if(mode==='cancel'){if(!p.alasan_batal)throw Error('Isi alasan pembatalan.');if(!confirm('Batalkan booking '+active.unit+'? Riwayat akan tetap tersimpan.'))return;result=await sb.from('mmr_v2_bookings').update({...p,status:'Batal'}).eq('id',active.id).eq('updated_at',active.updated_at).select('id');if(!result.error&&!result.data.length)throw Error('Booking sudah berubah. Tutup dan muat ulang detail.');}
+      if(mode==='cancel'){if(!p.alasan_batal)throw Error('Isi alasan pembatalan.');if(!await window.mmrMessage.ask('Batalkan booking '+active.unit+'? Riwayat akan tetap tersimpan.'))return;result=await sb.from('mmr_v2_bookings').update({...p,status:'Batal'}).eq('id',active.id).eq('updated_at',active.updated_at).select('id');if(!result.error&&!result.data.length)throw Error('Booking sudah berubah. Tutup dan muat ulang detail.');}
       else{const body={...p,id:newId,created_by:auth.data.user.id};if(mode==='akad')body.booking_id=active.id;else body.lead_id=id;if(mode==='booking')body.nominal_booking=Number(p.nominal_booking);const table={visit:'mmr_v2_visits',booking:'mmr_v2_bookings',akad:'mmr_v2_akad'}[mode];result=await sb.from(table).insert(body);}
       if(result.error)throw result.error;
       saving=false;document.dispatchEvent(new CustomEvent('mmr:lead-changed'));await open(id);

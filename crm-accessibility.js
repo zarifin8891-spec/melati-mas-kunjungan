@@ -16,7 +16,7 @@
    if(open&&!wasOpen)close.focus();else if(wasOpen&&!open&&media.matches)menu.focus();
   };
   document.addEventListener('keydown',event=>{
-   if(!media.matches||!sidebar.classList.contains('open'))return;
+   if(document.querySelector('.message-dialog[open]')||!media.matches||!sidebar.classList.contains('open'))return;
    if(event.key==='Escape'){event.preventDefault();window.toggleMobileMenu(false);return;}
    if(event.key!=='Tab')return;
    const buttons=Array.from(sidebar.querySelectorAll('button,a[href]')).filter(e=>!e.disabled&&e.getClientRects().length);

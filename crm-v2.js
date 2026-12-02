@@ -44,9 +44,8 @@
   if(busy||!deleteReady||document.body.dataset.userRole!=='admin')return;
   const row=rows.find(r=>r.id===id);if(!row)return;
   const message=restore?'Pulihkan '+row.nama+' ke daftar Leads?':'Hapus '+row.nama+' dari daftar aktif? Data dan riwayat tetap disimpan dan dapat dipulihkan melalui daftar Dihapus.';
-  if(!confirm(message))return;
   busy=true;
-  try{const result=await sb.rpc('mmr_v2_set_lead_deleted',{p_id:id,p_deleted:!restore,p_updated_at:row.updated_at});if(result.error)throw result.error;document.dispatchEvent(new CustomEvent('mmr:lead-changed'));await load();}
+  try{if(!await window.mmrMessage.ask(message))return;const result=await sb.rpc('mmr_v2_set_lead_deleted',{p_id:id,p_deleted:!restore,p_updated_at:row.updated_at});if(result.error)throw result.error;document.dispatchEvent(new CustomEvent('mmr:lead-changed'));await load();}
   catch(e){showError('crm-error',e);}finally{busy=false;}
  }
  function rowActions(id){
@@ -80,7 +79,7 @@
      if(prior.data.length){$('crm-dialog').close();await window.mmrJourney?.open(prior.data[0].id);return;}
      p.catatan=r._socialOrigin.block+(p.catatan?'\n\nCatatan sales: '+p.catatan:'');
     }
-    if(!editing){const numbers=window.mmrPhone?.candidates(p.telepon)||[phone(p.telepon)];const dupe=await sb.from('mmr_v2_leads').select('id').or(numbers.map(n=>'telepon_normalized.eq.'+n).join(',')).limit(1);if(dupe.error)throw dupe.error;if(dupe.data.length&&!confirm('Nomor WhatsApp ini sudah terdaftar. Tetap buat lead terpisah?'))return;}
+    if(!editing){const numbers=window.mmrPhone?.candidates(p.telepon)||[phone(p.telepon)];const dupe=await sb.from('mmr_v2_leads').select('id').or(numbers.map(n=>'telepon_normalized.eq.'+n).join(',')).limit(1);if(dupe.error)throw dupe.error;if(dupe.data.length&&!await window.mmrMessage.ask('Nomor WhatsApp ini sudah terdaftar. Tetap buat lead terpisah?'))return;}
     if(!editing&&r.instagram_account_id&&r.instagram_sender_id){p.instagram_account_id=r.instagram_account_id;p.instagram_sender_id=r.instagram_sender_id;}
     const q=editing?sb.from('mmr_v2_leads').update(p).eq('id',r.id).eq('updated_at',r.updated_at):sb.from('mmr_v2_leads').insert({...p,id:newId,created_by:userId});
     const result=await q.select('id');if(result.error){if(result.error.code==='23505'&&r.instagram_sender_id)throw Error('Pengirim Instagram ini sudah menjadi lead. Muat ulang daftar leads.');throw result.error;}if(!result.data.length)throw Error('Data telah berubah atau akses ditolak. Tutup form lalu muat ulang sebelum mengedit.');
