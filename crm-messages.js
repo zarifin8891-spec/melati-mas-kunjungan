@@ -6,7 +6,7 @@
  function finish(value){
   if(!active)return;
   const item=active;active=null;
-  dialog.querySelector('input').value='';
+  dialog.querySelector('input').value='';window.mmrPasswords?.mask(dialog.querySelector('input'));
   if(dialog.open)dialog.close();
   if(item.focus?.isConnected&&item.focus.getClientRects().length)item.focus.focus();
   item.resolve(value);pump();
@@ -36,7 +36,7 @@
   dialog.dataset.kind=kind;dialog.dataset.tone=options.tone||'info';
   dialog.querySelector('h2').textContent=options.title||(kind==='ask'?'Konfirmasi':kind==='input'?'Atur password':options.tone==='error'?'Tidak dapat diproses':'Informasi');
   dialog.querySelector('#mmr-message-body').textContent=text;
-  dialog.querySelector('.message-input').hidden=kind!=='input';input.value='';input.removeAttribute('aria-invalid');
+  dialog.querySelector('.message-input').hidden=kind!=='input';input.value='';window.mmrPasswords?.mask(input);input.removeAttribute('aria-invalid');
   dialog.querySelector('.message-validation').textContent='';
   const cancel=dialog.querySelector('[data-cancel]'),accept=dialog.querySelector('[data-accept]');
   cancel.hidden=kind==='show';accept.textContent=options.acceptLabel||(kind==='ask'?'Ya, lanjutkan':kind==='input'?'Simpan':'Tutup');

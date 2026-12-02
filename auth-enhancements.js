@@ -1,7 +1,4 @@
 (() => {
-  const eyeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>';
-  const eyeOffSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.7 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a18.8 18.8 0 0 1-3.1 3.8M6.1 6.1C3.4 8 2 12 2 12s3.5 7 10 7c1.5 0 2.8-.3 4-.8"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
-
   function friendlyAuthError(errorText) {
     const raw = String(errorText || '');
     const low = raw.toLowerCase();
@@ -22,33 +19,7 @@
     document.head.appendChild(style);
   }
 
-  function addPasswordToggle() {
-    const input = document.getElementById('authPassword');
-    if (!input || document.getElementById('togglePassword')) return;
-    injectStyles();
-    const field = input.parentElement;
-    const wrap = document.createElement('div');
-    wrap.className = 'password-wrap';
-    field.replaceChild(wrap, input);
-    wrap.appendChild(input);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.id = 'togglePassword';
-    button.className = 'password-toggle';
-    button.setAttribute('aria-label', 'Tampilkan password');
-    button.setAttribute('title', 'Tampilkan password');
-    button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = eyeSvg;
-    wrap.appendChild(button);
-    button.addEventListener('click', () => {
-      const show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      button.setAttribute('aria-pressed', String(show));
-      button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
-      button.setAttribute('title', show ? 'Sembunyikan password' : 'Tampilkan password');
-      button.innerHTML = show ? eyeOffSvg : eyeSvg;
-    });
-  }
+  function addPasswordToggle() { injectStyles(); window.mmrPasswords.enhance(); }
 
   function improveMessages() {
     if (typeof window.msg !== 'function' || window.__melatiMsgWrapped) return;

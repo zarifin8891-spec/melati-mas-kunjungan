@@ -87,14 +87,14 @@
     document.getElementById('managedUserEmail').value = user?.email || '';
     document.getElementById('managedUserRole').value = user?.role || 'marketing';
     document.getElementById('managedUserActive').value = user?.active === false ? 'false' : 'true';
-    document.getElementById('managedUserPassword').value = '';
+    document.getElementById('managedUserPassword').value = '';window.mmrPasswords?.mask(document.getElementById('managedUserPassword'));
     document.getElementById('managedUserPasswordWrap').style.display = user ? 'none' : '';
     document.getElementById('managedUserEmail').disabled = !!user;
     document.getElementById('managedUserModalTitle').textContent = user ? 'Edit Pengguna' : 'Tambah Pengguna';
     modal.classList.add('show');
   }
 
-  function closeUserModal() { document.getElementById('managedUserModal')?.classList.remove('show'); }
+  function closeUserModal() { const input=document.getElementById('managedUserPassword');if(input){input.value='';window.mmrPasswords?.mask(input);}document.getElementById('managedUserModal')?.classList.remove('show'); }
 
   async function submitManagedUser(e) {
     e.preventDefault();
